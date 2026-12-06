@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
 import 'firebase_options.dart';
 
 // Import Providers
@@ -21,13 +22,60 @@ import 'screens/user_management_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (error, stackTrace) {
+    debugPrint('Firebase initialization failed: $error\n$stackTrace');
+    runApp(FirebaseStartupErrorApp(error: error));
+    return;
+  }
 
   await initializeDateFormatting('id_ID', null);
 
   runApp(const MyApp());
+}
+
+class FirebaseStartupErrorApp extends StatelessWidget {
+  final Object error;
+
+  const FirebaseStartupErrorApp({super.key, required this.error});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Konfigurasi Firebase',
+      home: Scaffold(
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Firebase belum berhasil diinisialisasi',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Pastikan lib/firebase_options.dart sudah dibuat untuk '
+                    'platform aplikasi ini menggunakan FlutterFire CLI, lalu '
+                    'jalankan kembali aplikasi.',
+                  ),
+                  const SizedBox(height: 16),
+                  SelectableText('$error'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -60,7 +108,12 @@ class MyApp extends StatelessWidget {
           '/dashboard-dokter': (context) => const DashboardScreen(),
           '/dashboard-perawat': (context) => const DashboardScreen(),
           '/patients': (context) => const PatientListScreen(),
-          '/soap-form': (context) => const SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: ''),
+          '/soap-form': (context) => const SoapFormScreen(
+            patientId: '',
+            patientName: '',
+            noRm: '',
+            riwayatAlergi: '',
+          ),
           '/referrals': (context) => const ReferralListScreen(),
           '/reports': (context) => const ReportScreen(),
           '/user-management': (context) => const UserManagementScreen(),

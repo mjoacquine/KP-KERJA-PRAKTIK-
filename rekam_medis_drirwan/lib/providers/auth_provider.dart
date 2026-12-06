@@ -13,17 +13,17 @@ class AuthProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   Future<bool> login(String email, String password) async {
+    if (_isLoading) return false;
+
     _isLoading = true;
+    _currentUser = null;
     notifyListeners();
     try {
       _currentUser = await _authService.loginUser(email, password);
+      return true;
+    } finally {
       _isLoading = false;
       notifyListeners();
-      return _currentUser != null;
-    } catch (_) {
-      _isLoading = false;
-      notifyListeners();
-      rethrow;
     }
   }
 

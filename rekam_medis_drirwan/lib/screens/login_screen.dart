@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,7 +12,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
-  final _passwordController = TextEditingController(); // Controller untuk password asli
+  final _passwordController = TextEditingController();
 
   @override
   void dispose() {
@@ -20,9 +21,9 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() async {
+  Future<void> _handleLogin() async {
     final email = _emailController.text.trim();
-    final password = _passwordController.text.trim(); // Diperbaiki agar sesuai input pengguna
+    final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -36,22 +37,25 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      
-      // Proses login menggunakan Provider dan AuthService
-      bool success = await authProvider.login(email, password);
+
+      final success = await authProvider.login(email, password);
 
       if (success && mounted) {
         final user = authProvider.currentUser;
-        
         if (user != null) {
-          String role = user.role.toLowerCase();
-          
+          final role = user.role.trim().toLowerCase();
           if (role == 'dokter') {
-            // Navigasi ke Dashboard Dokter & hapus riwayat ke belakang
-            Navigator.pushReplacementNamed(context, '/dashboard-dokter');
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/dashboard-dokter',
+              (_) => false,
+            );
           } else if (role == 'perawat') {
-            // Navigasi ke Dashboard Perawat & hapus riwayat ke belakang
-            Navigator.pushReplacementNamed(context, '/dashboard-perawat');
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/dashboard-perawat',
+              (_) => false,
+            );
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -66,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal Masuk: $e'),
+            content: Text('Gagal masuk: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -79,7 +83,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF0FDFA), // Warna latar belakang nuansa teal lembut
+      backgroundColor: const Color(
+        0xFFF0FDFA,
+      ), // Warna latar belakang nuansa teal lembut
       body: Center(
         child: Container(
           width: 420,
@@ -104,11 +110,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: CircleAvatar(
                   radius: 32,
                   backgroundColor: Color(0xFF0D9488),
-                  child: Icon(Icons.local_hospital_rounded, size: 36, color: Colors.white),
+                  child: Icon(
+                    Icons.local_hospital_rounded,
+                    size: 36,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
-              
+
               // Judul Aplikasi
               const Text(
                 'Klinik dr. Irwan',
@@ -123,22 +133,29 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 'Sistem Rekam Medis Terpadu',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF64748B),
-                ),
+                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
               ),
               const SizedBox(height: 32),
 
               // Input Email
               TextField(
                 controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  labelText: 'Email Akun',
+                  labelText: 'Email akun Firebase',
                   hintText: 'contoh: dr@gmail.com',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF0D9488)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.email_outlined,
+                    color: Color(0xFF0D9488),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -147,12 +164,22 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(
                 controller: _passwordController,
                 obscureText: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _handleLogin(),
                 decoration: InputDecoration(
                   labelText: 'Kata Sandi',
                   hintText: 'Masukkan password akun',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF0D9488)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
+                    color: Color(0xFF0D9488),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                 ),
               ),
               const SizedBox(height: 28),
@@ -160,7 +187,9 @@ class _LoginScreenState extends State<LoginScreen> {
               // Tombol Masuk / Loading Indicator
               authProvider.isLoading
                   ? const Center(
-                      child: CircularProgressIndicator(color: Color(0xFF0D9488)),
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF0D9488),
+                      ),
                     )
                   : ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -175,7 +204,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _handleLogin,
                       child: const Text(
                         'MASUK APLIKASI',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
             ],

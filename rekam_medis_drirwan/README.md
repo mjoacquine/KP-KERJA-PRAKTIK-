@@ -1,17 +1,35 @@
-# rekam_medis_drirwan
+# Sistem Rekam Medis Klinik dr. Irwan
 
-A new Flutter project.
+## Menyiapkan Firebase
 
-## Getting Started
+Firebase harus dikonfigurasi untuk setiap platform yang akan dijalankan.
+`lib/firebase_options.dart` yang ada di repositori saat ini hanya berisi
+konfigurasi satu aplikasi Firebase; buat ulang file tersebut untuk target
+desktop sebelum menjalankan aplikasi:
 
-This project is a starting point for a Flutter application.
+```powershell
+dart pub global activate flutterfire_cli
+firebase login
+flutterfire configure --project=your-firebase-project-id --platforms=windows,macos
+flutter pub get
+```
 
-A few resources to get you started if this is your first Flutter project:
+Ganti `your-firebase-project-id` dengan ID proyek Firebase klinik. Jika aplikasi juga
+dijalankan di web atau platform lain, sertakan platform tersebut pada opsi
+`--platforms`. Jangan menyalin `appId` web untuk menggantikan konfigurasi app
+Windows atau macOS.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Di Firebase Console:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+1. Aktifkan metode masuk **Email/Password** di Authentication dan buat akun staf.
+2. Buat dokumen Firestore `users/{uid}` dengan `{uid}` sama dengan UID akun
+   Firebase Authentication. Dokumen minimal harus memiliki `role` bernilai
+   `dokter` atau `perawat`; field yang digunakan aplikasi adalah `username`,
+   `email`, `namaLengkap`, dan `role`.
+3. Atur Firestore Security Rules agar pengguna terautentikasi hanya dapat
+   membaca profil yang diperlukan. Jika aturan menolak pembacaan profil,
+   aplikasi akan menampilkan pesan akses Firestore.
+
+Form login menerima email dan kata sandi Firebase. Akun yang berhasil
+terautentikasi tetapi tidak memiliki profil Firestore yang valid tidak akan
+dibiarkan dalam keadaan login.

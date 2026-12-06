@@ -13,14 +13,41 @@ class UserModel {
     required this.role,
   });
 
-  // Mengubah data dari Firestore ke objek UserModel
-  factory UserModel.fromMap(Map<String, dynamic> map, String uid) {
+  factory UserModel.fromMap(
+    Map<String, dynamic> map,
+    String uid, {
+    String? authEmail,
+  }) {
+    final rawRole = map['role'];
+    if (rawRole is! String) {
+      throw const FormatException(
+        'Role akun belum diatur pada profil Firestore.',
+      );
+    }
+
+    final role = rawRole.trim().toLowerCase();
+    if (role != 'dokter' && role != 'perawat') {
+      throw const FormatException(
+        'Role akun harus bernilai "dokter" atau "perawat".',
+      );
+    }
+
+    final username = map['username'] is String
+        ? (map['username'] as String).trim()
+        : '';
+    final email = map['email'] is String
+        ? (map['email'] as String).trim()
+        : authEmail ?? '';
+    final namaLengkap = map['namaLengkap'] is String
+        ? (map['namaLengkap'] as String).trim()
+        : username;
+
     return UserModel(
       uid: uid,
-      username: map['username'] ?? '',
-      email: map['email'] ?? '',
-      namaLengkap: map['namaLengkap'] ?? map['username'] ?? '',
-      role: map['role'] ?? 'perawat',
+      username: username,
+      email: email,
+      namaLengkap: namaLengkap,
+      role: role,
     );
   }
 
