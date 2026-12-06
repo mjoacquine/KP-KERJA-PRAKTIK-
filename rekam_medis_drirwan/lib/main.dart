@@ -1,23 +1,33 @@
 import 'package:flutter/material.dart';
-import 'screens/pasien_list_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'screens/login_screen.dart'; // Mengarah ke file login_screen.dart yang sudah dibuat
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  // Wajib ada sebelum inisialisasi plugin Flutter & Firebase
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Menghubungkan aplikasi desktop ke Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  runApp(const KlinikApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class KlinikApp extends StatelessWidget {
+  const KlinikApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Rekam Medik Faskes',
+      title: 'Sistem Rekam Medis dr. Irwan',
       theme: ThemeData(
-        colorSchemeSeed: Colors.teal,
+        primarySwatch: Colors.teal,
         useMaterial3: true,
       ),
-      home: PasienListScreen(),
+      home: const LoginScreen(),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
