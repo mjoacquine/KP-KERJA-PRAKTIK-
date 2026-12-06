@@ -2,6 +2,7 @@ class PatientModel {
   final String id;
   final String noRm;
   final String namaPasien;
+  final String nik;
   final String tanggalLahir;
   final String jenisKelamin;
   final String golonganDarah;
@@ -12,21 +13,26 @@ class PatientModel {
   PatientModel({
     required this.id,
     required this.noRm,
-    required this.namaPasien,
+    required this.nik,
     required this.tanggalLahir,
     required this.jenisKelamin,
     required this.golonganDarah,
     required this.noTelepon,
     required this.alamat,
     required this.riwayatAlergi,
-  });
+    required String namaLengkap,
+    String? namaPasien,
+  }) : namaPasien = namaPasien ?? namaLengkap;
+
+  String get namaLengkap => namaPasien;
 
   // Membuat objek PatientModel dari data Map Firestore
   factory PatientModel.fromMap(Map<String, dynamic> map, String id) {
     return PatientModel(
       id: id,
       noRm: map['noRm'] ?? '',
-      namaPasien: map['namaPasien'] ?? '',
+      namaLengkap: map['namaLengkap'] ?? map['namaPasien'] ?? '',
+      nik: map['nik'] ?? '',
       tanggalLahir: map['tanggalLahir'] ?? '',
       jenisKelamin: map['jenisKelamin'] ?? '',
       golonganDarah: map['golonganDarah'] ?? 'O',
@@ -41,6 +47,8 @@ class PatientModel {
     return {
       'noRm': noRm,
       'namaPasien': namaPasien,
+      'namaLengkap': namaPasien,
+      'nik': nik,
       'tanggalLahir': tanggalLahir,
       'jenisKelamin': jenisKelamin,
       'golonganDarah': golonganDarah,

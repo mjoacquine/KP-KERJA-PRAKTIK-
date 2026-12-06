@@ -4,7 +4,7 @@ class ReportService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   // Mengambil ringkasan statistik laporan bulanan berdasarkan rekam medis & rujukan
-  Future> getMonthlyReportSummary(String bulanTahun) async {
+  Future<Map<String, dynamic>> getMonthlyReportSummary(String bulanTahun) async {
     try {
       // 1. Ambil data rekam medis pada bulan tertentu (Format string tanggal 'YYYY-MM' atau sejenisnya)
       QuerySnapshot medicalSnap = await _firestore

@@ -2,12 +2,14 @@ class UserModel {
   final String uid;
   final String username;
   final String email;
+  final String namaLengkap;
   final String role; // 'dokter' atau 'perawat'
 
   UserModel({
     required this.uid,
-    required this.username,
+    this.username = '',
     required this.email,
+    required this.namaLengkap,
     required this.role,
   });
 
@@ -17,6 +19,7 @@ class UserModel {
       uid: uid,
       username: map['username'] ?? '',
       email: map['email'] ?? '',
+      namaLengkap: map['namaLengkap'] ?? map['username'] ?? '',
       role: map['role'] ?? 'perawat',
     );
   }
@@ -26,6 +29,7 @@ class UserModel {
     return {
       'username': username,
       'email': email,
+      'namaLengkap': namaLengkap,
       'role': role,
     };
   }

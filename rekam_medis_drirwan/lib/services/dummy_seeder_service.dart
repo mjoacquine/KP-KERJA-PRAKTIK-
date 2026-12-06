@@ -7,7 +7,7 @@ class DummySeederService {
   Future<void> seedDemoData() async {
     try {
       // 1. Data Dummy Pasien
-      List> dummyPatients = [
+      List<Map<String, dynamic>> dummyPatients = [
         {
           'noRm': 'RM-2026-001',
           'namaLengkap': 'Budi Santoso',
@@ -62,7 +62,7 @@ class DummySeederService {
 
       // 2. Data Dummy Rekam Medis (SOAP)
       if (insertedPatientIds.isNotEmpty) {
-        List> dummyMedicalRecords = [
+        List<Map<String, dynamic>> dummyMedicalRecords = [
           {
             'patientId': insertedPatientIds[0],
             'tanggalKunjungan': DateTime.now().subtract(const Duration(days: 2)).toIso8601String(),

@@ -2,6 +2,9 @@ class ReferralModel {
   final String id;
   final String patientId;
   final String medicalRecordId;
+  final String noRm;
+  final String namaPasien;
+  final String diagnosaRujukan;
   final String noSuratRujukan;
   final String rumahSakitTujuan;
   final String alasanRujukan;
@@ -13,6 +16,9 @@ class ReferralModel {
     required this.id,
     required this.patientId,
     required this.medicalRecordId,
+    this.noRm = '',
+    this.namaPasien = '',
+    this.diagnosaRujukan = '',
     required this.noSuratRujukan,
     required this.rumahSakitTujuan,
     required this.alasanRujukan,
@@ -26,6 +32,9 @@ class ReferralModel {
       id: id,
       patientId: map['patientId'] ?? '',
       medicalRecordId: map['medicalRecordId'] ?? '',
+      noRm: map['noRm'] ?? '',
+      namaPasien: map['namaPasien'] ?? map['namaLengkap'] ?? '',
+      diagnosaRujukan: map['diagnosaRujukan'] ?? map['diagnosa'] ?? map['alasanRujukan'] ?? '',
       noSuratRujukan: map['noSuratRujukan'] ?? '',
       rumahSakitTujuan: map['rumahSakitTujuan'] ?? '',
       alasanRujukan: map['alasanRujukan'] ?? '',
@@ -39,6 +48,9 @@ class ReferralModel {
     return {
       'patientId': patientId,
       'medicalRecordId': medicalRecordId,
+      'noRm': noRm,
+      'namaPasien': namaPasien,
+      'diagnosaRujukan': diagnosaRujukan,
       'noSuratRujukan': noSuratRujukan,
       'rumahSakitTujuan': rumahSakitTujuan,
       'alasanRujukan': alasanRujukan,

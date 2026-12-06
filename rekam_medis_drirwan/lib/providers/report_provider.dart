@@ -32,7 +32,7 @@ class ReportProvider with ChangeNotifier {
   // Memproses dan mengunduh laporan ke format Excel
   Future<void> exportReportToExcel({
     required String bulanTahun,
-    required List> detailKunjungan,
+    required List<Map<String, dynamic>> detailKunjungan,
   }) async {
     try {
       _isLoading = true;

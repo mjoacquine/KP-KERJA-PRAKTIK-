@@ -158,7 +158,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                         decoration: const InputDecoration(labelText: 'Jenis Kelamin', border: OutlineInputBorder()),
                         items: ['Laki-laki', 'Perempuan'].map((String val) {
                           return DropdownMenuItem(value: val, child: Text(val));
-                        }).toList,
+                        }).toList(),
                         onChanged: (val) => setState(() => _jenisKelamin = val!),
                       ),
                     ),
@@ -169,7 +169,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                         decoration: const InputDecoration(labelText: 'Golongan Darah', border: OutlineInputBorder()),
                         items: ['A', 'B', 'AB', 'O', '-'].map((String val) {
                           return DropdownMenuItem(value: val, child: Text(val));
-                        }).toList,
+                        }).toList(),
                         onChanged: (val) => setState(() => _golonganDarah = val!),
                       ),
                     ),

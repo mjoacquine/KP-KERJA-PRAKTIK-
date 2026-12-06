@@ -35,7 +35,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
   final TextEditingController _planController = TextEditingController();
 
   // List dinamis untuk resep obat (Tipe data generik diperbaiki secara lengkap)
-  final List> _resepList = [];
+  final List<Map<String, TextEditingController>> _resepList = [];
 
   @override
   void initState() {
@@ -103,7 +103,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
             final soapProvider = Provider.of<SoapProvider>(context, listen: false);
 
             // Kumpulkan data resep obat
-            List> resepData = _resepList.map((item) {
+            List<Map<String, dynamic>> resepData = _resepList.map((item) {
               return {
                 'namaObat': item['namaObat']!.text.trim(),
                 'jumlah': item['jumlah']!.text.trim(),

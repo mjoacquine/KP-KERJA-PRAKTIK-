@@ -12,7 +12,8 @@ class MedicalRecordModel {
   final String plan;
   
   // Resep Obat & Riwayat Koreksi
-  final List> resepObat; // Daftar obat, dosis, dan cara pakai
+  final List<Map<String, dynamic>> resepObat; // Daftar obat, dosis, dan cara pakai
+  final String namaDokter;
   final bool isCorrected;
   final String? catatanKoreksi;
 
@@ -27,6 +28,7 @@ class MedicalRecordModel {
     required this.assessment,
     required this.plan,
     required this.resepObat,
+    this.namaDokter = '',
     this.isCorrected = false,
     this.catatanKoreksi,
   });
@@ -42,7 +44,8 @@ class MedicalRecordModel {
       objective: map['objective'] ?? '',
       assessment: map['assessment'] ?? '',
       plan: map['plan'] ?? '',
-      resepObat: List>.from(
+      namaDokter: map['namaDokter'] ?? '',
+      resepObat: List<Map<String, dynamic>>.from(
         (map['resepObat'] ?? []).map((item) => Map<String, dynamic>.from(item)),
       ),
       isCorrected: map['isCorrected'] ?? false,
@@ -61,6 +64,7 @@ class MedicalRecordModel {
       'assessment': assessment,
       'plan': plan,
       'resepObat': resepObat,
+      'namaDokter': namaDokter,
       'isCorrected': isCorrected,
       'catatanKoreksi': catatanKoreksi,
     };

@@ -1,11 +1,10 @@
 import 'package:excel/excel.dart';
-import 'package:flutter/foundation.dart';
 
 class ExcelExportService {
   // Fungsi untuk menghasilkan dan mengunduh laporan bulanan dalam format Excel
   Future<void> exportMonthlyReportToExcel({
     required String bulanTahun,
-    required List> dataKunjungan,
+    required List<Map<String, dynamic>> dataKunjungan,
   }) async {
     try {
       // 1. Buat Workbook Excel baru

@@ -93,9 +93,9 @@ class _ReportScreenState extends State<ReportScreen> {
                         : () async {
                             try {
                               // Data kunjungan dummy / dari summary untuk diexport
-                              List> dummyDetailKunjungan = [
-                                {'noRm': 'RM-2026-001', 'nama': 'Budi Santoso', 'tanggal': '2026-12-01', 'diagnosa': 'Common Cold', 'terapi': 'Paracetamol'},
-                                {'noRm': 'RM-2026-002', 'nama': 'Siti Aminah', 'tanggal': '2026-12-02', 'diagnosa': 'ISPA', 'terapi': 'Ambroxol'},
+                              List<Map<String, dynamic>> dummyDetailKunjungan = [
+                                {'noRm': 'RM-2026-001', 'namaPasien': 'Budi Santoso', 'tanggalKunjungan': '2026-12-01', 'assessment': 'Common Cold', 'terapi': 'Paracetamol', 'namaDokter': 'dr. Irwan'},
+                                {'noRm': 'RM-2026-002', 'namaPasien': 'Siti Aminah', 'tanggalKunjungan': '2026-12-02', 'assessment': 'ISPA', 'terapi': 'Ambroxol', 'namaDokter': 'dr. Irwan'},
                               ];
 
                               await reportProvider.exportReportToExcel(
