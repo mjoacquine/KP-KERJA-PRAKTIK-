@@ -1,0 +1,52 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../models/medical_record_model.dart';
+
+class MedicalRecordService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Menyimpan data SOAP baru & resep obat
+  Future<void> saveMedicalRecord(MedicalRecordModel record) async {
+    try {
+      await _firestore.collection('medical_records').add(record.toMap());
+    } catch (e) {
+      throw Exception('Gagal menyimpan rekam medis: $e');
+    }
+  }
+
+  // Menarik riwayat kunjungan medis pasien secara otomatis berdasarkan patientId
+  Stream<List<MedicalRecordModel>> getPatientMedicalHistory(String patientId) {
+    return _firestore
+        .collection('medical_records')
+        .where('patientId', isEqualTo: patientId)
+        .orderBy('tanggalKunjungan', descending: true)
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs.map((doc) {
+        return MedicalRecordModel.fromMap(doc.data(), doc.id);
+      }).toList();
+    });
+  }
+
+  // Prosedur Koreksi Rekam Medis (Audit Trail tanpa menghapus data asli)
+  Future<void> correctMedicalRecord({
+    required String recordId,
+    required String catatanKoreksiBaru,
+    required String correctedSubjective,
+    required String correctedObjective,
+    required String correctedAssessment,
+    required String correctedPlan,
+  }) async {
+    try {
+      await _firestore.collection('medical_records').doc(recordId).update({
+        'subjective': correctedSubjective,
+        'objective': correctedObjective,
+        'assessment': correctedAssessment,
+        'plan': correctedPlan,
+        'isCorrected': true,
+        'catatanKoreksi': catatanKoreksiBaru,
+      });
+    } catch (e) {
+      throw Exception('Gagal melakukan koreksi rekam medis: $e');
+    }
+  }
+}
