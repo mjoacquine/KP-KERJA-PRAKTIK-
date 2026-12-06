@@ -1,33 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
-import 'screens/login_screen.dart'; // Mengarah ke file login_screen.dart yang sudah dibuat
+import 'package:provider/provider.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+// Import Providers
+import 'providers/auth_provider.dart';
+import 'providers/patient_provider.dart';
+import 'providers/soap_provider.dart';
+import 'providers/report_provider.dart';
+
+// Import Screens
+import 'screens/login_screen.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/patient_list_screen.dart';
+import 'screens/soap_form_screen.dart';
+import 'screens/referral_list_screen.dart';
+import 'screens/report_screen.dart';
+import 'screens/user_management_screen.dart';
 
 void main() async {
-  // Wajib ada sebelum inisialisasi plugin Flutter & Firebase
+  // Memastikan binding Flutter & Firebase terinisialisasi
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
 
-  // Menghubungkan aplikasi desktop ke Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Inisialisasi format tanggal bahasa Indonesia untuk UI
+  await initializeDateFormatting('id_ID', null);
 
-  runApp(const KlinikApp());
+  runApp(const MyApp());
 }
 
-class KlinikApp extends StatelessWidget {
-  const KlinikApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sistem Rekam Medis dr. Irwan',
-      theme: ThemeData(
-        primarySwatch: Colors.teal,
-        useMaterial3: true,
+    // Daftarkan seluruh Provider di level paling atas aplikasi
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => PatientProvider()),
+        ChangeNotifierProvider(create: (_) => SoapProvider()),
+        ChangeNotifierProvider(create: (_) => ReportProvider()),
+      ],
+      child: MaterialApp(
+        title: 'Sistem Rekam Medis - Klinik dr. Irwan',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          primarySwatch: Colors.teal,
+          scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+          fontFamily: 'Roboto',
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF0D9488),
+            primary: const Color(0xFF0D9488),
+          ),
+        ),
+        // Halaman awal saat aplikasi dibuka
+        initialRoute: '/',
+        routes: {
+          '/': (context) => const LoginScreen(),
+          '/dashboard-dokter': (context) => const DashboardScreen(),
+          '/dashboard-perawat': (context) => const DashboardScreen(),
+          '/patients': (context) => const PatientListScreen(),
+          '/soap-form': (context) => const SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: ''),
+          '/referrals': (context) => const ReferralListScreen(),
+          '/reports': (context) => const ReportScreen(),
+          '/user-management': (context) => const UserManagementScreen(),
+        },
       ),
-      home: const LoginScreen(),
-      debugShowCheckedModeBanner: false,
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import '../models/user_model.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -12,57 +12,72 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final AuthService _authService = AuthService();
-  bool _isLoading = false;
 
   void _handleLogin() async {
-    setState(() => _isLoading = true);
-    try {
-      UserModel? user = await _authService.loginUser(
-        _emailController.text,
-        _passwordController.text,
-      );
+    final email = _emailController.text.trim();
+    const password = 'dummy_password'; // Sesuai backend auth_service Anda
 
-      if (user != null && mounted) {
-        if (user.role == 'dokter') {
-          // TODO: Masuk ke Dashboard Dokter
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Berhasil Login sebagai DOKTER')),
-          );
-        } else {
-          // TODO: Masuk ke Dashboard Perawat
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Berhasil Login sebagai PERAWAT')),
-          );
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Email akun tidak boleh kosong!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      
+      // Proses login menggunakan Provider
+      bool success = await authProvider.login(email, password);
+
+      if (success && mounted) {
+        final user = authProvider.currentUser;
+        
+        if (user != null) {
+          String role = user.role.toLowerCase();
+          
+          if (role == 'dokter') {
+            // Navigasi ke Dashboard Dokter & hapus riwayat ke belakang
+            Navigator.pushReplacementNamed(context, '/dashboard-dokter');
+          } else {
+            // Navigasi ke Dashboard Perawat & hapus riwayat ke belakang
+            Navigator.pushReplacementNamed(context, '/dashboard-perawat');
+          }
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          SnackBar(
+            content: Text('Gagal Masuk: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+
     return Scaffold(
-      backgroundColor: Colors.teal[50],
+      backgroundColor: const Color(0xFFF0FDFA), // Warna latar belakang nuansa teal lembut
       body: Center(
         child: Container(
-          width: 400,
-          padding: const EdgeInsets.all(32),
+          width: 420,
+          padding: const EdgeInsets.all(36),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: Colors.teal.withOpacity(0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
@@ -70,43 +85,83 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.local_hospital, size: 60, color: Colors.teal),
-              const SizedBox(height: 16),
+              // Logo Klinik
+              const Center(
+                child: CircleAvatar(
+                  radius: 32,
+                  backgroundColor: Color(0xFF0D9488),
+                  child: Icon(Icons.local_hospital_rounded, size: 36, color: Colors.white),
+                ),
+              ),
+              const SizedBox(height: 20),
+              
+              // Judul Aplikasi
               const Text(
                 'Klinik dr. Irwan',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.teal),
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF0F172A),
+                ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 6),
+              const Text(
+                'Sistem Rekam Medis Terpadu',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF64748B),
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // Input Email
               TextField(
                 controller: _emailController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Email Akun',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.email),
+                  hintText: 'contoh: dr.irwan@klinik.com',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF0D9488)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Input Password
               TextField(
                 controller: _passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Kata Sandi',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.lock),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF0D9488)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 ),
               ),
-              const SizedBox(height: 24),
-              _isLoading
-                  ? const Center(child: CircularProgressIndicator())
+              const SizedBox(height: 28),
+
+              // Tombol Masuk / Loading Indicator
+              authProvider.isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: Color(0xFF0D9488)),
+                    )
                   : ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.teal,
+                        backgroundColor: const Color(0xFF0D9488),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        elevation: 0,
                       ),
                       onPressed: _handleLogin,
-                      child: const Text('MASUK', style: TextStyle(fontSize: 16)),
+                      child: const Text(
+                        'MASUK APLIKASI',
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                      ),
                     ),
             ],
           ),
