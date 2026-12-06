@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../services/referral_service.dart';
+import '../models/referral_model.dart';
 
 class ReferralListScreen extends StatefulWidget {
   const ReferralListScreen({Key? key}) : super(key: key);
@@ -13,7 +13,8 @@ class ReferralListScreen extends StatefulWidget {
 class _ReferralListScreenState extends State<ReferralListScreen> {
   final ReferralService _referralService = ReferralService();
   bool _isLoading = true;
-  List> _referralList = [];
+  // Tipe data generik diperbaiki dengan lengkap
+  List<ReferralModel> _referralList = [];
 
   @override
   void initState() {
@@ -25,7 +26,6 @@ class _ReferralListScreenState extends State<ReferralListScreen> {
   void _fetchReferrals() async {
     setState(() => _isLoading = true);
     try {
-      // Menggunakan stream atau fetch dari service rujukan
       _referralService.getReferrals().listen((data) {
         if (mounted) {
           setState(() {
@@ -75,7 +75,6 @@ class _ReferralListScreenState extends State<ReferralListScreen> {
               ),
               ElevatedButton.icon(
                 onPressed: () {
-                  // Dialog atau aksi pembuatan surat rujukan baru
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Fitur buat surat rujukan dapat diakses melalui Detail Pasien/SOAP.')),
                   );
@@ -127,4 +126,33 @@ class _ReferralListScreenState extends State<ReferralListScreen> {
                                   DataColumn(label: Text('Status Penanganan', style: TextStyle(fontWeight: FontWeight.bold))),
                                   DataColumn(label: Text('Aksi', style: TextStyle(fontWeight: FontWeight.bold))),
                                 ],
-                                rows: _referralList.map((ref
+                                // Perbaikan mapping data baris tabel rujukan secara lengkap
+                                rows: _referralList.map((ref) {
+                                  return DataRow(cells: [
+                                    DataCell(Text(ref.noRm)),
+                                    DataCell(Text(ref.namaPasien)),
+                                    DataCell(Text(ref.tanggalRujukan)),
+                                    DataCell(Text(ref.rumahSakitTujuan)),
+                                    DataCell(Text(ref.diagnosaRujukan)),
+                                    DataCell(Text(ref.statusRujukan)),
+                                    DataCell(
+                                      IconButton(
+                                        icon: const Icon(Icons.visibility, color: Color(0xFF0D9488)),
+                                        onPressed: () {
+                                          // Aksi lihat detail rujukan
+                                        },
+                                      ),
+                                    ),
+                                  ]);
+                                }).toList(),
+                              ),
+                            ),
+                          ),
+                        ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'firebase_options.dart';
 
 // Import Providers
 import 'providers/auth_provider.dart';
@@ -19,11 +20,11 @@ import 'screens/report_screen.dart';
 import 'screens/user_management_screen.dart';
 
 void main() async {
-  // Memastikan binding Flutter & Firebase terinisialisasi
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
-  // Inisialisasi format tanggal bahasa Indonesia untuk UI
   await initializeDateFormatting('id_ID', null);
 
   runApp(const MyApp());
@@ -34,7 +35,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Daftarkan seluruh Provider di level paling atas aplikasi
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
@@ -54,7 +54,6 @@ class MyApp extends StatelessWidget {
             primary: const Color(0xFF0D9488),
           ),
         ),
-        // Halaman awal saat aplikasi dibuka
         initialRoute: '/',
         routes: {
           '/': (context) => const LoginScreen(),

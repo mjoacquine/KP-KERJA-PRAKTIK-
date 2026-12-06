@@ -11,7 +11,6 @@ class UserManagementScreen extends StatefulWidget {
 }
 
 class _UserManagementScreenState extends State<UserManagementScreen> {
-  // Simulasi daftar pengguna staf klinik
   final List<UserModel> _stafList = [
     UserModel(uid: '1', email: 'dr.irwan@klinik.com', namaLengkap: 'dr. Irwan, Sp.PD', role: 'dokter'),
     UserModel(uid: '2', email: 'perawat.siti@klinik.com', namaLengkap: 'Siti Rahma, A.Md.Kep', role: 'perawat'),
@@ -99,7 +98,6 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
     bool isDoctor = authProvider.currentUser?.role.toLowerCase() == 'dokter';
 
-    // Pengamanan akses: Jika bukan dokter, tampilkan peringatan
     if (!isDoctor) {
       return Padding(
         padding: const EdgeInsets.all(24.0),
@@ -125,7 +123,72 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Bar Atas: Judul & Tombol Tambah Akun
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children:
+            children: [
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Manajemen Pengguna & Staf Klinik',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Kelola akun dokter dan perawat yang memiliki akses ke sistem.',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                  ),
+                ],
+              ),
+              ElevatedButton.icon(
+                onPressed: () => _showAddUserDialog(context),
+                icon: const Icon(Icons.person_add_rounded, size: 18),
+                label: const Text('Tambah Akun Staf'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D9488),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ListView.builder(
+                  itemCount: _stafList.length,
+                  itemBuilder: (context, index) {
+                    final staf = _stafList[index];
+                    return ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: const Color(0xFF0D9488).withOpacity(0.1),
+                        child: Icon(
+                          staf.role == 'dokter' ? Icons.local_hospital : Icons.medical_services,
+                          color: const Color(0xFF0D9488),
+                        ),
+                      ),
+                      title: Text(staf.namaLengkap, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      subtitle: Text('${staf.email} • Role: ${staf.role.toUpperCase()}'),
+                      trailing: Chip(
+                        label: Text(staf.role.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 11)),
+                        backgroundColor: staf.role == 'dokter' ? Colors.teal : Colors.blueGrey,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

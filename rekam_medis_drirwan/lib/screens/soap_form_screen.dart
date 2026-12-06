@@ -34,14 +34,13 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
   final TextEditingController _assessmentController = TextEditingController();
   final TextEditingController _planController = TextEditingController();
 
-  // List dinamis untuk resep obat
+  // List dinamis untuk resep obat (Tipe data generik diperbaiki secara lengkap)
   final List> _resepList = [];
 
   @override
   void initState() {
     super.initState();
     if (widget.patientId.isNotEmpty) {
-      // Tarik riwayat medis pasien di panel kanan secara otomatis
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Provider.of<SoapProvider>(context, listen: false).fetchPatientHistory(widget.patientId);
       });
@@ -115,12 +114,13 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
             MedicalRecordModel newRecord = MedicalRecordModel(
               id: '',
               patientId: widget.patientId,
+              noRm: widget.noRm,
               tanggalKunjungan: DateTime.now().toIso8601String(),
+              dokterUid: authProvider.currentUser?.uid ?? '',
               subjective: _subjectiveController.text.trim(),
               objective: _objectiveController.text.trim(),
               assessment: _assessmentController.text.trim(),
               plan: _planController.text.trim(),
-              namaDokter: authProvider.currentUser?.namaLengkap ?? 'dr. Irwan',
               resepObat: resepData,
               isCorrected: false,
               catatanKoreksi: '',
@@ -148,7 +148,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
   Widget build(BuildContext context) {
     final soapProvider = Provider.of<SoapProvider>(context);
 
-    // Jika diakses langsung tanpa memilih pasien dari menu sidebar
     if (widget.patientId.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Pemeriksaan SOAP'), backgroundColor: const Color(0xFF0D9488)),
@@ -184,9 +183,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ----------------------------------------------------
-          // SIS KIRI: Form Input SOAP & Resep Obat (Lebih Luas)
-          // ----------------------------------------------------
           Expanded(
             flex: 6,
             child: Container(
@@ -201,8 +197,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                     ),
                     const SizedBox(height: 16),
-
-                    // Subjective
                     TextFormField(
                       controller: _subjectiveController,
                       decoration: const InputDecoration(
@@ -214,8 +208,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                       validator: (val) => val!.isEmpty ? 'Subjective wajib diisi' : null,
                     ),
                     const SizedBox(height: 16),
-
-                    // Objective
                     TextFormField(
                       controller: _objectiveController,
                       decoration: const InputDecoration(
@@ -227,8 +219,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                       validator: (val) => val!.isEmpty ? 'Objective wajib diisi' : null,
                     ),
                     const SizedBox(height: 16),
-
-                    // Assessment
                     TextFormField(
                       controller: _assessmentController,
                       decoration: const InputDecoration(
@@ -238,8 +228,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                       validator: (val) => val!.isEmpty ? 'Assessment wajib diisi' : null,
                     ),
                     const SizedBox(height: 16),
-
-                    // Plan
                     TextFormField(
                       controller: _planController,
                       decoration: const InputDecoration(
@@ -251,8 +239,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                       validator: (val) => val!.isEmpty ? 'Plan wajib diisi' : null,
                     ),
                     const SizedBox(height: 24),
-
-                    // Bagian Resep Obat
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -269,8 +255,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-
-                    // Daftar Item Resep Obat
                     ..._resepList.asMap().entries.map((entry) {
                       int index = entry.key;
                       var item = entry.value;
@@ -315,10 +299,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         ),
                       );
                     }).toList(),
-
                     const SizedBox(height: 32),
-
-                    // Tombol Simpan
                     SizedBox(
                       height: 50,
                       child: ElevatedButton.icon(
@@ -337,12 +318,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
               ),
             ),
           ),
-
           const VerticalDivider(width: 1, color: Color(0xFFE2E8F0)),
-
-          // ----------------------------------------------------
-          // SISI KANAN: Panel Otomatis Riwayat & Alergi Pasien
-          // ----------------------------------------------------
           Expanded(
             flex: 4,
             child: Container(
@@ -356,18 +332,13 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                   ),
                   const SizedBox(height: 16),
-
-                  // Banner Peringatan Alergi Otomatis
                   AllergyAlertBanner(riwayatAlergi: widget.riwayatAlergi),
-
                   const SizedBox(height: 8),
                   const Text(
                     'Riwayat Kunjungan Sebelumnya:',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
                   ),
                   const SizedBox(height: 12),
-
-                  // Daftar Linimasa Riwayat Medis di Sisi Kanan
                   Expanded(
                     child: soapProvider.isLoading
                         ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D9488)))
@@ -403,7 +374,6 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(formattedDate, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0D9488))),
-                                            Text(record.namaDokter, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                                           ],
                                         ),
                                         const SizedBox(height: 6),

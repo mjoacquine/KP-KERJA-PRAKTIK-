@@ -42,7 +42,9 @@ class MedicalRecordModel {
       objective: map['objective'] ?? '',
       assessment: map['assessment'] ?? '',
       plan: map['plan'] ?? '',
-      resepObat: List>.from(map['resepObat'] ?? []),
+      resepObat: List>.from(
+        (map['resepObat'] ?? []).map((item) => Map<String, dynamic>.from(item)),
+      ),
       isCorrected: map['isCorrected'] ?? false,
       catatanKoreksi: map['catatanKoreksi'],
     );

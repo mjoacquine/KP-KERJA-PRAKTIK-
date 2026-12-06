@@ -11,16 +11,23 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _passwordController = TextEditingController(); // Controller untuk password asli
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   void _handleLogin() async {
     final email = _emailController.text.trim();
-    const password = 'dummy_password'; // Sesuai backend auth_service Anda
+    final password = _passwordController.text.trim(); // Diperbaiki agar sesuai input pengguna
 
-    if (email.isEmpty) {
+    if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Email akun tidak boleh kosong!'),
+          content: Text('Email dan kata sandi tidak boleh kosong!'),
           backgroundColor: Colors.red,
         ),
       );
@@ -30,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       
-      // Proses login menggunakan Provider
+      // Proses login menggunakan Provider dan AuthService
       bool success = await authProvider.login(email, password);
 
       if (success && mounted) {
@@ -42,9 +49,16 @@ class _LoginScreenState extends State<LoginScreen> {
           if (role == 'dokter') {
             // Navigasi ke Dashboard Dokter & hapus riwayat ke belakang
             Navigator.pushReplacementNamed(context, '/dashboard-dokter');
-          } else {
+          } else if (role == 'perawat') {
             // Navigasi ke Dashboard Perawat & hapus riwayat ke belakang
             Navigator.pushReplacementNamed(context, '/dashboard-perawat');
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Role pengguna tidak dikenali!'),
+                backgroundColor: Colors.red,
+              ),
+            );
           }
         }
       }
@@ -121,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _emailController,
                 decoration: InputDecoration(
                   labelText: 'Email Akun',
-                  hintText: 'contoh: dr.irwan@klinik.com',
+                  hintText: 'contoh: dr@gmail.com',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                   prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF0D9488)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -135,6 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: 'Kata Sandi',
+                  hintText: 'Masukkan password akun',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                   prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF0D9488)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
