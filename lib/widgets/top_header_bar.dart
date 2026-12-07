@@ -99,7 +99,7 @@ class TopHeaderBar extends StatelessWidget implements PreferredSizeWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        currentUser?.namaLengkap ?? 'Pengguna Klinik',
+                        currentUser?.namaLengkap ?? 'Pengguna Fasyankes',
                         style: const TextStyle(
                           color: Color(0xFF1E293B),
                           fontWeight: FontWeight.bold,

@@ -20,6 +20,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0; // Indeks menu aktif di sidebar
+  double _sidebarWidth = 260;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<Widget> doctorScreens = [
       _buildHomeOverview(context),
       const PatientListScreen(),
-      const SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: ''),
+      SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: '', onOpenPatients: () { if (mounted) setState(() => _selectedIndex = 1); }),
       const ReferralListScreen(),
       const UserManagementScreen(),
       const ReportScreen(),
@@ -42,7 +43,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<Widget> nurseScreens = [
       _buildHomeOverview(context),
       const PatientListScreen(),
-      const SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: ''),
+      SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: '', onOpenPatients: () { if (mounted) setState(() => _selectedIndex = 1); }),
       const ReferralListScreen(),
       const ReportScreen(),
     ];
@@ -55,12 +56,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           // 1. Sidebar Navigasi Kiri (Otomatis menyesuaikan Dokter / Perawat)
           DesktopSidebar(
+            width: _sidebarWidth,
             selectedIndex: _selectedIndex,
             onItemSelected: (index) {
               setState(() {
                 _selectedIndex = index;
               });
             },
+          ),
+          MouseRegion(
+            cursor: SystemMouseCursors.resizeColumn,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragUpdate: (details) {
+                setState(() {
+                  _sidebarWidth = (_sidebarWidth + details.delta.dx).clamp(200.0, 420.0).toDouble();
+                });
+              },
+              child: SizedBox(
+                width: 8,
+                child: Center(
+                  child: Container(width: 1, color: const Color(0xFF334155)),
+                ),
+              ),
+            ),
           ),
 
           // 2. Konten Utama di Sebelah Kanan
@@ -93,7 +112,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Ringkasan Operasional Klinik',
+            'Ringkasan Operasional Fasyankes',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,

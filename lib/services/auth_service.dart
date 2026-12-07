@@ -76,7 +76,7 @@ class AuthService {
       case 'invalid-credential':
         return 'Email atau kata sandi salah.';
       case 'user-disabled':
-        return 'Akun ini telah dinonaktifkan. Hubungi administrator klinik.';
+        return 'Akun ini telah dinonaktifkan. Hubungi administrator Fasyankes.';
       case 'too-many-requests':
         return 'Terlalu banyak percobaan login. Coba lagi beberapa saat.';
       case 'network-request-failed':

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/report_provider.dart';
 
 class ReportScreen extends StatefulWidget {
@@ -17,7 +18,10 @@ class _ReportScreenState extends State<ReportScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<ReportProvider>(context, listen: false).loadMonthlySummary(_selectedMonth);
+      Provider.of<ReportProvider>(
+        context,
+        listen: false,
+      ).loadMonthlySummary(_selectedMonth);
     });
   }
 
@@ -25,7 +29,10 @@ class _ReportScreenState extends State<ReportScreen> {
     setState(() {
       _selectedMonth = bulan;
     });
-    Provider.of<ReportProvider>(context, listen: false).loadMonthlySummary(bulan);
+    Provider.of<ReportProvider>(
+      context,
+      listen: false,
+    ).loadMonthlySummary(bulan);
   }
 
   @override
@@ -46,7 +53,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Rekapitulasi Laporan Bulanan Klinik',
+                    'Rekapitulasi Laporan Bulanan Fasyankes',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -64,7 +71,10 @@ class _ReportScreenState extends State<ReportScreen> {
                 children: [
                   // Dropdown Pilih Bulan
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
@@ -73,10 +83,18 @@ class _ReportScreenState extends State<ReportScreen> {
                     child: DropdownButton<String>(
                       value: _selectedMonth,
                       underline: const SizedBox(),
-                      items: ['2026-10', '2026-11', '2026-12'].map((String val) {
+                      items: ['2026-10', '2026-11', '2026-12'].map((
+                        String val,
+                      ) {
                         return DropdownMenuItem(
                           value: val,
-                          child: Text('Bulan: $val', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                          child: Text(
+                            'Bulan: $val',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -93,10 +111,25 @@ class _ReportScreenState extends State<ReportScreen> {
                         : () async {
                             try {
                               // Data kunjungan dummy / dari summary untuk diexport
-                              List<Map<String, dynamic>> dummyDetailKunjungan = [
-                                {'noRm': 'RM-2026-001', 'namaPasien': 'Budi Santoso', 'tanggalKunjungan': '2026-12-01', 'assessment': 'Common Cold', 'terapi': 'Paracetamol', 'namaDokter': 'dr. Irwan'},
-                                {'noRm': 'RM-2026-002', 'namaPasien': 'Siti Aminah', 'tanggalKunjungan': '2026-12-02', 'assessment': 'ISPA', 'terapi': 'Ambroxol', 'namaDokter': 'dr. Irwan'},
-                              ];
+                              List<Map<String, dynamic>> dummyDetailKunjungan =
+                                  [
+                                    {
+                                      'noRm': 'RM-2026-001',
+                                      'namaPasien': 'Budi Santoso',
+                                      'tanggalKunjungan': '2026-12-01',
+                                      'assessment': 'Common Cold',
+                                      'terapi': 'Paracetamol',
+                                      'namaDokter': 'dr. Irwan',
+                                    },
+                                    {
+                                      'noRm': 'RM-2026-002',
+                                      'namaPasien': 'Siti Aminah',
+                                      'tanggalKunjungan': '2026-12-02',
+                                      'assessment': 'ISPA',
+                                      'terapi': 'Ambroxol',
+                                      'namaDokter': 'dr. Irwan',
+                                    },
+                                  ];
 
                               await reportProvider.exportReportToExcel(
                                 bulanTahun: _selectedMonth,
@@ -106,7 +139,9 @@ class _ReportScreenState extends State<ReportScreen> {
                               if (mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Laporan bulanan berhasil diexport ke Excel!'),
+                                    content: Text(
+                                      'Laporan bulanan berhasil diexport ke Excel!',
+                                    ),
                                     backgroundColor: Colors.teal,
                                   ),
                                 );
@@ -125,8 +160,13 @@ class _ReportScreenState extends State<ReportScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0D9488),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ],
@@ -138,7 +178,9 @@ class _ReportScreenState extends State<ReportScreen> {
           // Area Konten Utama Laporan
           Expanded(
             child: reportProvider.isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D9488)))
+                ? const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF0D9488)),
+                  )
                 : SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,13 +188,41 @@ class _ReportScreenState extends State<ReportScreen> {
                         // Kartu Ringkasan Statistik
                         Row(
                           children: [
-                            Expanded(child: _buildSummaryCard('Total Kunjungan', summary?['totalKunjungan']?.toString() ?? '148', Icons.people_outline_rounded, Colors.teal)),
+                            Expanded(
+                              child: _buildSummaryCard(
+                                'Total Kunjungan',
+                                summary?['totalKunjungan']?.toString() ?? '148',
+                                Icons.people_outline_rounded,
+                                Colors.teal,
+                              ),
+                            ),
                             const SizedBox(width: 16),
-                            Expanded(child: _buildSummaryCard('Pasien Laki-laki', summary?['pasienLaki']?.toString() ?? '82', Icons.male_rounded, Colors.blue)),
+                            Expanded(
+                              child: _buildSummaryCard(
+                                'Pasien Laki-laki',
+                                summary?['pasienLaki']?.toString() ?? '82',
+                                Icons.male_rounded,
+                                Colors.blue,
+                              ),
+                            ),
                             const SizedBox(width: 16),
-                            Expanded(child: _buildSummaryCard('Pasien Perempuan', summary?['pasienPerempuan']?.toString() ?? '66', Icons.female_rounded, Colors.pink)),
+                            Expanded(
+                              child: _buildSummaryCard(
+                                'Pasien Perempuan',
+                                summary?['pasienPerempuan']?.toString() ?? '66',
+                                Icons.female_rounded,
+                                Colors.pink,
+                              ),
+                            ),
                             const SizedBox(width: 16),
-                            Expanded(child: _buildSummaryCard('Kasus Rujukan', summary?['totalRujukan']?.toString() ?? '5', Icons.swap_horiz_rounded, Colors.amber.shade800)),
+                            Expanded(
+                              child: _buildSummaryCard(
+                                'Kasus Rujukan',
+                                summary?['totalRujukan']?.toString() ?? '5',
+                                Icons.swap_horiz_rounded,
+                                Colors.amber.shade800,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -168,21 +238,42 @@ class _ReportScreenState extends State<ReportScreen> {
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                                  border: Border.all(
+                                    color: const Color(0xFFE2E8F0),
+                                  ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Text(
                                       '10 Diagnosis Penyakit Teratas (ICD-10)',
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF1E293B)),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: Color(0xFF1E293B),
+                                      ),
                                     ),
                                     const Divider(height: 20),
-                                    _buildReportRow('1. J00 - Acute Nasopharyngitis (Common Cold)', '45 Kasus'),
-                                    _buildReportRow('2. J06.9 - Acute Upper Respiratory Infection', '32 Kasus'),
-                                    _buildReportRow('3. I10 - Essential (Primary) Hypertension', '24 Kasus'),
-                                    _buildReportRow('4. K29.7 - Gastritis, unspecified', '18 Kasus'),
-                                    _buildReportRow('5. M54.5 - Low back pain', '12 Kasus'),
+                                    _buildReportRow(
+                                      '1. J00 - Acute Nasopharyngitis (Common Cold)',
+                                      '45 Kasus',
+                                    ),
+                                    _buildReportRow(
+                                      '2. J06.9 - Acute Upper Respiratory Infection',
+                                      '32 Kasus',
+                                    ),
+                                    _buildReportRow(
+                                      '3. I10 - Essential (Primary) Hypertension',
+                                      '24 Kasus',
+                                    ),
+                                    _buildReportRow(
+                                      '4. K29.7 - Gastritis, unspecified',
+                                      '18 Kasus',
+                                    ),
+                                    _buildReportRow(
+                                      '5. M54.5 - Low back pain',
+                                      '12 Kasus',
+                                    ),
                                   ],
                                 ),
                               ),
@@ -196,21 +287,42 @@ class _ReportScreenState extends State<ReportScreen> {
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                                  border: Border.all(
+                                    color: const Color(0xFFE2E8F0),
+                                  ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Text(
                                       'Rekapitulasi Pemakaian Obat Terbanyak',
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF1E293B)),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: Color(0xFF1E293B),
+                                      ),
                                     ),
                                     const Divider(height: 20),
-                                    _buildReportRow('Paracetamol 500mg Tablet', '120 Strip'),
-                                    _buildReportRow('Ambroxol Syrup 60ml', '45 Botol'),
-                                    _buildReportRow('Antasida Doen Tablet', '85 Strip'),
-                                    _buildReportRow('Amlodipine 5mg Tablet', '60 Tablet'),
-                                    _buildReportRow('Vitamin B Complex', '90 Strip'),
+                                    _buildReportRow(
+                                      'Paracetamol 500mg Tablet',
+                                      '120 Strip',
+                                    ),
+                                    _buildReportRow(
+                                      'Ambroxol Syrup 60ml',
+                                      '45 Botol',
+                                    ),
+                                    _buildReportRow(
+                                      'Antasida Doen Tablet',
+                                      '85 Strip',
+                                    ),
+                                    _buildReportRow(
+                                      'Amlodipine 5mg Tablet',
+                                      '60 Tablet',
+                                    ),
+                                    _buildReportRow(
+                                      'Vitamin B Complex',
+                                      '90 Strip',
+                                    ),
                                   ],
                                 ),
                               ),
@@ -226,7 +338,12 @@ class _ReportScreenState extends State<ReportScreen> {
     );
   }
 
-  Widget _buildSummaryCard(String title, String value, IconData icon, Color color) {
+  Widget _buildSummaryCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -248,9 +365,23 @@ class _ReportScreenState extends State<ReportScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF64748B),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(value, style: const TextStyle(fontSize: 18, color: Color(0xFF1E293B), fontWeight: FontWeight.bold)),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 18,
+                  color: Color(0xFF1E293B),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
         ],
@@ -264,8 +395,20 @@ class _ReportScreenState extends State<ReportScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF334155)))),
-          Text(count, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF0D9488))),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+            ),
+          ),
+          Text(
+            count,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0D9488),
+            ),
+          ),
         ],
       ),
     );

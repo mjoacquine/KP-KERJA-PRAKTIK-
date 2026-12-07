@@ -13,6 +13,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -105,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Logo Klinik
+              // Logo Fasyankes
               const Center(
                 child: CircleAvatar(
                   radius: 32,
@@ -121,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               // Judul Aplikasi
               const Text(
-                'Klinik dr. Irwan',
+                'Fasyankes dr. Irwan',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
@@ -163,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
               // Input Password
               TextField(
                 controller: _passwordController,
-                obscureText: true,
+                obscureText: _obscurePassword,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _handleLogin(),
                 decoration: InputDecoration(
@@ -175,6 +176,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   prefixIcon: const Icon(
                     Icons.lock_outline,
                     color: Color(0xFF0D9488),
+                  ),
+                  suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,

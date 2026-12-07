@@ -12,6 +12,7 @@ class SoapFormScreen extends StatefulWidget {
   final String patientName;
   final String noRm;
   final String riwayatAlergi;
+  final VoidCallback? onOpenPatients;
 
   const SoapFormScreen({
     Key? key,
@@ -19,6 +20,7 @@ class SoapFormScreen extends StatefulWidget {
     required this.patientName,
     required this.noRm,
     required this.riwayatAlergi,
+    this.onOpenPatients,
   }) : super(key: key);
 
   @override
@@ -165,7 +167,10 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
               const SizedBox(height: 24),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D9488), foregroundColor: Colors.white),
-                onPressed: () => Navigator.pushReplacementNamed(context, '/patients'),
+                onPressed: widget.onOpenPatients ?? () {
+                  final role = Provider.of<AuthProvider>(context, listen: false).currentUser?.role.toLowerCase();
+                  Navigator.pushReplacementNamed(context, role == 'dokter' ? '/dashboard-dokter' : '/dashboard-perawat');
+                },
                 child: const Text('Buka Daftar Pasien'),
               ),
             ],
@@ -342,7 +347,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                   Expanded(
                     child: soapProvider.isLoading
                         ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D9488)))
-                        : soapProvider.patientHistory.isEmpty
+                        : soapProvider.historyError != null
+                            ? Center(child: Text('Gagal memuat riwayat: ${soapProvider.historyError}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent)))
+                            : soapProvider.patientHistory.isEmpty
                             ? const Center(
                                 child: Text(
                                   'Belum ada riwayat kunjungan terdahulu.',

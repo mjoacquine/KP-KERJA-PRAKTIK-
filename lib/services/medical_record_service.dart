@@ -18,12 +18,13 @@ class MedicalRecordService {
     return _firestore
         .collection('medical_records')
         .where('patientId', isEqualTo: patientId)
-        .orderBy('tanggalKunjungan', descending: true)
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((doc) {
+      final records = snapshot.docs.map((doc) {
         return MedicalRecordModel.fromMap(doc.data(), doc.id);
       }).toList();
+      records.sort((a, b) => b.tanggalKunjungan.compareTo(a.tanggalKunjungan));
+      return records;
     });
   }
 

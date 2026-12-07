@@ -130,7 +130,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Manajemen Pengguna & Staf Klinik',
+                    'Manajemen Pengguna & Staf Fasyankes',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                   ),
                   SizedBox(height: 4),

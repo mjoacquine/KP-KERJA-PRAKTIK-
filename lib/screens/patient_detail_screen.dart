@@ -159,7 +159,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             Expanded(
               child: soapProvider.isLoading
                   ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D9488)))
-                  : soapProvider.patientHistory.isEmpty
+                  : soapProvider.historyError != null
+                      ? Center(child: Text('Gagal memuat riwayat: ${soapProvider.historyError}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent)))
+                      : soapProvider.patientHistory.isEmpty
                       ? const Center(
                           child: Text(
                             'Belum ada riwayat rekam medis untuk pasien ini.',

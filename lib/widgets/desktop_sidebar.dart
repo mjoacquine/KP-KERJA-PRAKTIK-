@@ -1,33 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/auth_provider.dart';
 
 class DesktopSidebar extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
+  final double width;
 
   const DesktopSidebar({
     Key? key,
     required this.selectedIndex,
     required this.onItemSelected,
+    this.width = 260,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final currentUser = authProvider.currentUser;
-    
+
     // Cek apakah pengguna saat ini adalah seorang Dokter atau bukan
     bool isDoctor = currentUser?.role.toLowerCase() == 'dokter';
 
     return Container(
-      width: 260,
-      color: const Color(0xFF1E293B), // Warna tema latar belakang sidebar gelap elegan
+      width: width,
+      color: const Color(
+        0xFF1E293B,
+      ), // Warna tema latar belakang sidebar gelap elegan
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Sidebar / Identitas Klinik
-          Container(
+          // Header Sidebar / Identitas Fasyankes
+          InkWell(
+            onTap: () => onItemSelected(0),
+            child: Container(
             padding: const EdgeInsets.all(20),
             color: const Color(0xFF0F172A),
             child: Row(
@@ -42,7 +50,7 @@ class DesktopSidebar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Klinik dr. Irwan',
+                        'Fasyankes dr. Irwan',
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -62,12 +70,20 @@ class DesktopSidebar extends StatelessWidget {
                 ),
               ],
             ),
+            ),
           ),
           const Divider(height: 1, color: Color(0xFF334155)),
 
           // Daftar Menu Navigasi
           Expanded(
-            child: ListView(
+            child: Scrollbar(
+              thumbVisibility: true,
+              child: ScrollConfiguration(
+                behavior: const MaterialScrollBehavior().copyWith(
+                  dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.stylus},
+                ),
+                child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: 12),
               children: [
                 _buildNavItem(
@@ -90,7 +106,7 @@ class DesktopSidebar extends StatelessWidget {
                   icon: Icons.swap_horiz_rounded,
                   title: 'Surat Rujukan',
                 ),
-                
+
                 // Menu Khusus Dokter: Manajemen User / Staf
                 if (isDoctor)
                   _buildNavItem(
@@ -106,6 +122,8 @@ class DesktopSidebar extends StatelessWidget {
                   title: isDoctor ? 'Laporan & Ekspor' : 'Laporan Kunjungan',
                 ),
               ],
+                ),
+              ),
             ),
           ),
 
@@ -116,19 +134,36 @@ class DesktopSidebar extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: InkWell(
               onTap: () async {
-                await authProvider.logout();
-                // Navigasi kembali ke halaman login akan ditangani di level router/main screen
+                try {
+                  await authProvider.logout();
+                  if (context.mounted) {
+                    Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                  }
+                } catch (error) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Gagal keluar: $error')),
+                    );
+                  }
+                }
               },
               borderRadius: BorderRadius.circular(8),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: Colors.red.withOpacity(0.1),
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.logout_rounded, color: Colors.redAccent, size: 20),
+                    Icon(
+                      Icons.logout_rounded,
+                      color: Colors.redAccent,
+                      size: 20,
+                    ),
                     SizedBox(width: 12),
                     Text(
                       'Keluar Aplikasi',

@@ -91,7 +91,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ReportProvider()),
       ],
       child: MaterialApp(
-        title: 'Sistem Rekam Medis - Klinik dr. Irwan',
+        title: 'Sistem Rekam Medis - Fasyankes dr. Irwan',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           primarySwatch: Colors.teal,

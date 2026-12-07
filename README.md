@@ -1,4 +1,4 @@
-# Sistem Rekam Medis Klinik dr. Irwan
+# Sistem Rekam Medis Fasyankes dr. Irwan
 
 ## Menyiapkan Firebase
 
@@ -14,7 +14,7 @@ flutterfire configure --project=your-firebase-project-id --platforms=windows,mac
 flutter pub get
 ```
 
-Ganti `your-firebase-project-id` dengan ID proyek Firebase klinik. Jika aplikasi juga
+Ganti `your-firebase-project-id` dengan ID proyek Firebase Fasyankes. Jika aplikasi juga
 dijalankan di web atau platform lain, sertakan platform tersebut pada opsi
 `--platforms`. Jangan menyalin `appId` web untuk menggantikan konfigurasi app
 Windows atau macOS.
