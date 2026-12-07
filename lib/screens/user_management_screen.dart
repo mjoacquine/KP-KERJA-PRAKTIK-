@@ -93,6 +93,90 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     );
   }
 
+  void _showEditUserDialog(BuildContext context, int index) {
+    final staf = _stafList[index];
+    final nameController = TextEditingController(text: staf.namaLengkap);
+    final emailController = TextEditingController(text: staf.email);
+    String selectedRole = staf.role;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: const Text(
+            'Edit Data Staf',
+            style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+          ),
+          content: SizedBox(
+            width: 400,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: 'Nama Lengkap & Gelar', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Email Akun Login', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: selectedRole,
+                  decoration: const InputDecoration(labelText: 'Hak Akses Role', border: OutlineInputBorder()),
+                  items: ['dokter', 'perawat'].map((role) => DropdownMenuItem(
+                    value: role,
+                    child: Text(role.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  )).toList(),
+                  onChanged: (value) {
+                    if (value != null) setDialogState(() => selectedRole = value);
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D9488), foregroundColor: Colors.white),
+              onPressed: () {
+                final name = nameController.text.trim();
+                final email = emailController.text.trim();
+                if (name.isEmpty || email.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Nama dan email staf wajib diisi.'), backgroundColor: Colors.red),
+                  );
+                  return;
+                }
+                setState(() {
+                  _stafList[index] = UserModel(
+                    uid: staf.uid,
+                    email: email,
+                    namaLengkap: name,
+                    role: selectedRole,
+                  );
+                });
+                Navigator.pop(dialogContext);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Data staf berhasil diperbarui.'), backgroundColor: Colors.teal),
+                );
+              },
+              child: const Text('Simpan Perubahan'),
+            ),
+          ],
+        ),
+      ),
+    ).then((_) {
+      nameController.dispose();
+      emailController.dispose();
+    });
+  }
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
@@ -177,9 +261,19 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       ),
                       title: Text(staf.namaLengkap, style: const TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text('${staf.email} • Role: ${staf.role.toUpperCase()}'),
-                      trailing: Chip(
-                        label: Text(staf.role.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 11)),
-                        backgroundColor: staf.role == 'dokter' ? Colors.teal : Colors.blueGrey,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Chip(
+                            label: Text(staf.role.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 11)),
+                            backgroundColor: staf.role == 'dokter' ? Colors.teal : Colors.blueGrey,
+                          ),
+                          IconButton(
+                            tooltip: 'Edit data staf',
+                            icon: const Icon(Icons.edit_outlined, color: Color(0xFF0D9488)),
+                            onPressed: () => _showEditUserDialog(context, index),
+                          ),
+                        ],
                       ),
                     );
                   },
