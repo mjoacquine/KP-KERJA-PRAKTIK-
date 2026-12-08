@@ -5,6 +5,14 @@ class ReferralModel {
   final String noRm;
   final String namaPasien;
   final String diagnosaRujukan;
+  final String catatanMedis;
+  final String nik;
+  final String tanggalLahir;
+  final String jenisKelamin;
+  final String alamat;
+  final String unitTujuan;
+  final String dokterTujuan;
+  final String namaDokter;
   final String noSuratRujukan;
   final String rumahSakitTujuan;
   final String alasanRujukan;
@@ -19,6 +27,14 @@ class ReferralModel {
     this.noRm = '',
     this.namaPasien = '',
     this.diagnosaRujukan = '',
+    this.catatanMedis = '',
+    this.nik = '',
+    this.tanggalLahir = '',
+    this.jenisKelamin = '',
+    this.alamat = '',
+    this.unitTujuan = '',
+    this.dokterTujuan = '',
+    this.namaDokter = '',
     required this.noSuratRujukan,
     required this.rumahSakitTujuan,
     required this.alasanRujukan,
@@ -34,7 +50,19 @@ class ReferralModel {
       medicalRecordId: map['medicalRecordId'] ?? '',
       noRm: map['noRm'] ?? '',
       namaPasien: map['namaPasien'] ?? map['namaLengkap'] ?? '',
-      diagnosaRujukan: map['diagnosaRujukan'] ?? map['diagnosa'] ?? map['alasanRujukan'] ?? '',
+      diagnosaRujukan:
+          map['diagnosaRujukan'] ??
+          map['diagnosa'] ??
+          map['alasanRujukan'] ??
+          '',
+      catatanMedis: map['catatanMedis'] ?? '',
+      nik: map['nik'] ?? '',
+      tanggalLahir: map['tanggalLahir'] ?? '',
+      jenisKelamin: map['jenisKelamin'] ?? '',
+      alamat: map['alamat'] ?? '',
+      unitTujuan: map['unitTujuan'] ?? '',
+      dokterTujuan: map['dokterTujuan'] ?? '',
+      namaDokter: map['namaDokter'] ?? '',
       noSuratRujukan: map['noSuratRujukan'] ?? '',
       rumahSakitTujuan: map['rumahSakitTujuan'] ?? '',
       alasanRujukan: map['alasanRujukan'] ?? '',
@@ -51,6 +79,14 @@ class ReferralModel {
       'noRm': noRm,
       'namaPasien': namaPasien,
       'diagnosaRujukan': diagnosaRujukan,
+      'catatanMedis': catatanMedis,
+      'nik': nik,
+      'tanggalLahir': tanggalLahir,
+      'jenisKelamin': jenisKelamin,
+      'alamat': alamat,
+      'unitTujuan': unitTujuan,
+      'dokterTujuan': dokterTujuan,
+      'namaDokter': namaDokter,
       'noSuratRujukan': noSuratRujukan,
       'rumahSakitTujuan': rumahSakitTujuan,
       'alasanRujukan': alasanRujukan,

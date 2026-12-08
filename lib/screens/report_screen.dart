@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/report_provider.dart';
@@ -11,404 +12,387 @@ class ReportScreen extends StatefulWidget {
 }
 
 class _ReportScreenState extends State<ReportScreen> {
-  // Pilihan bulan rekapitulasi (Format: YYYY-MM)
-  String _selectedMonth = '2026-12';
+  late String _selectedMonth;
 
   @override
   void initState() {
     super.initState();
+    _selectedMonth = DateFormat('yyyy-MM').format(DateTime.now());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<ReportProvider>(
-        context,
-        listen: false,
-      ).loadMonthlySummary(_selectedMonth);
+      _loadReportData(_selectedMonth);
     });
   }
 
-  void _loadReportData(String bulan) {
-    setState(() {
-      _selectedMonth = bulan;
+  List<String> get _availableMonths {
+    final now = DateTime.now();
+    return List<String>.generate(12, (index) {
+      final month = DateTime(now.year, now.month - index);
+      return DateFormat('yyyy-MM').format(month);
     });
+  }
+
+  void _loadReportData(String month) {
+    setState(() => _selectedMonth = month);
     Provider.of<ReportProvider>(
       context,
       listen: false,
-    ).loadMonthlySummary(bulan);
+    ).loadMonthlySummary(month);
+  }
+
+  Future<void> _exportReport() async {
+    final reportProvider = Provider.of<ReportProvider>(context, listen: false);
+    try {
+      await reportProvider.exportReportToExcel(bulanTahun: _selectedMonth);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Laporan kunjungan berhasil diekspor ke Excel.'),
+            backgroundColor: Colors.teal,
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal mengekspor laporan: $error'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final reportProvider = Provider.of<ReportProvider>(context);
-    final summary = reportProvider.currentReportSummary;
+    final provider = Provider.of<ReportProvider>(context);
+    final summary = provider.currentReportSummary;
+    final diagnosis = _readCounts(summary?['diagnosisSummary']);
+    final medications = _readCounts(summary?['obatSummary']);
+    final treatments = _readCounts(summary?['tindakanSummary']);
+    final visits = (summary?['detailKunjungan'] as List<dynamic>? ?? [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
 
     return Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Bar Atas: Judul & Tombol Ekspor Excel
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Rekapitulasi Laporan Bulanan Fasyankes',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Laporan Kunjungan',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Statistik kunjungan pasien, diagnosis, pemakaian obat, dan rekap rujukan.',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-                  ),
-                ],
+                    SizedBox(height: 4),
+                    Text(
+                      'Rekap otomatis dari data pemeriksaan SOAP dan surat rujukan.',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                    ),
+                  ],
+                ),
               ),
-              Row(
-                children: [
-                  // Dropdown Pilih Bulan
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: DropdownButton<String>(
-                      value: _selectedMonth,
-                      underline: const SizedBox(),
-                      items: ['2026-10', '2026-11', '2026-12'].map((
-                        String val,
-                      ) {
-                        return DropdownMenuItem(
-                          value: val,
-                          child: Text(
-                            'Bulan: $val',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) _loadReportData(val);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Tombol Ekspor ke Excel
-                  ElevatedButton.icon(
-                    onPressed: reportProvider.isLoading
-                        ? null
-                        : () async {
-                            try {
-                              // Data kunjungan dummy / dari summary untuk diexport
-                              List<Map<String, dynamic>> dummyDetailKunjungan =
-                                  [
-                                    {
-                                      'noRm': 'RM-2026-001',
-                                      'namaPasien': 'Budi Santoso',
-                                      'tanggalKunjungan': '2026-12-01',
-                                      'assessment': 'Common Cold',
-                                      'terapi': 'Paracetamol',
-                                      'namaDokter': 'dr. Irwan',
-                                    },
-                                    {
-                                      'noRm': 'RM-2026-002',
-                                      'namaPasien': 'Siti Aminah',
-                                      'tanggalKunjungan': '2026-12-02',
-                                      'assessment': 'ISPA',
-                                      'terapi': 'Ambroxol',
-                                      'namaDokter': 'dr. Irwan',
-                                    },
-                                  ];
-
-                              await reportProvider.exportReportToExcel(
-                                bulanTahun: _selectedMonth,
-                                detailKunjungan: dummyDetailKunjungan,
-                              );
-
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Laporan bulanan berhasil diexport ke Excel!',
-                                    ),
-                                    backgroundColor: Colors.teal,
-                                  ),
-                                );
-                              }
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Gagal mengexport laporan: $e'),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            }
-                          },
-                    icon: const Icon(Icons.table_chart_rounded, size: 18),
-                    label: const Text('Ekspor ke Excel (.xlsx)'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0D9488),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ],
+              DropdownButton<String>(
+                value: _availableMonths.contains(_selectedMonth)
+                    ? _selectedMonth
+                    : _availableMonths.first,
+                items: _availableMonths
+                    .map(
+                      (month) =>
+                          DropdownMenuItem(value: month, child: Text(month)),
+                    )
+                    .toList(),
+                onChanged: (month) {
+                  if (month != null) _loadReportData(month);
+                },
+              ),
+              const SizedBox(width: 12),
+              ElevatedButton.icon(
+                onPressed: provider.isLoading ? null : _exportReport,
+                icon: const Icon(Icons.table_chart_rounded, size: 18),
+                label: const Text('Ekspor Excel'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D9488),
+                  foregroundColor: Colors.white,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 24),
-
-          // Area Konten Utama Laporan
           Expanded(
-            child: reportProvider.isLoading
+            child: provider.isLoading
                 ? const Center(
                     child: CircularProgressIndicator(color: Color(0xFF0D9488)),
                   )
-                : SingleChildScrollView(
+                : provider.error != null
+                ? Center(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Kartu Ringkasan Statistik
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildSummaryCard(
-                                'Total Kunjungan',
-                                summary?['totalKunjungan']?.toString() ?? '148',
-                                Icons.people_outline_rounded,
-                                Colors.teal,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _buildSummaryCard(
-                                'Pasien Laki-laki',
-                                summary?['pasienLaki']?.toString() ?? '82',
-                                Icons.male_rounded,
-                                Colors.blue,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _buildSummaryCard(
-                                'Pasien Perempuan',
-                                summary?['pasienPerempuan']?.toString() ?? '66',
-                                Icons.female_rounded,
-                                Colors.pink,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _buildSummaryCard(
-                                'Kasus Rujukan',
-                                summary?['totalRujukan']?.toString() ?? '5',
-                                Icons.swap_horiz_rounded,
-                                Colors.amber.shade800,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          'Gagal memuat laporan: ${provider.error}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.redAccent),
                         ),
-                        const SizedBox(height: 24),
-
-                        // Tabel Rekap Diagnosis Teratas & Penggunaan Obat
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Diagnosis Terbanyak
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: const Color(0xFFE2E8F0),
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      '10 Diagnosis Penyakit Teratas (ICD-10)',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15,
-                                        color: Color(0xFF1E293B),
-                                      ),
-                                    ),
-                                    const Divider(height: 20),
-                                    _buildReportRow(
-                                      '1. J00 - Acute Nasopharyngitis (Common Cold)',
-                                      '45 Kasus',
-                                    ),
-                                    _buildReportRow(
-                                      '2. J06.9 - Acute Upper Respiratory Infection',
-                                      '32 Kasus',
-                                    ),
-                                    _buildReportRow(
-                                      '3. I10 - Essential (Primary) Hypertension',
-                                      '24 Kasus',
-                                    ),
-                                    _buildReportRow(
-                                      '4. K29.7 - Gastritis, unspecified',
-                                      '18 Kasus',
-                                    ),
-                                    _buildReportRow(
-                                      '5. M54.5 - Low back pain',
-                                      '12 Kasus',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 24),
-
-                            // Pemakaian Obat Terbanyak
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: const Color(0xFFE2E8F0),
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Rekapitulasi Pemakaian Obat Terbanyak',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15,
-                                        color: Color(0xFF1E293B),
-                                      ),
-                                    ),
-                                    const Divider(height: 20),
-                                    _buildReportRow(
-                                      'Paracetamol 500mg Tablet',
-                                      '120 Strip',
-                                    ),
-                                    _buildReportRow(
-                                      'Ambroxol Syrup 60ml',
-                                      '45 Botol',
-                                    ),
-                                    _buildReportRow(
-                                      'Antasida Doen Tablet',
-                                      '85 Strip',
-                                    ),
-                                    _buildReportRow(
-                                      'Amlodipine 5mg Tablet',
-                                      '60 Tablet',
-                                    ),
-                                    _buildReportRow(
-                                      'Vitamin B Complex',
-                                      '90 Strip',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () => _loadReportData(_selectedMonth),
+                          child: const Text('Coba lagi'),
                         ),
                       ],
                     ),
+                  )
+                : summary == null
+                ? const Center(child: Text('Belum ada data laporan.'))
+                : ListView(
+                    children: [
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 16,
+                        children: [
+                          _buildSummaryCard(
+                            'Total Kunjungan',
+                            summary['totalKunjungan'] ?? 0,
+                            Icons.people_outline_rounded,
+                            Colors.teal,
+                          ),
+                          _buildSummaryCard(
+                            'Pasien Baru',
+                            summary['totalPasienBaru'] ?? 0,
+                            Icons.person_add_alt_1_rounded,
+                            Colors.blue,
+                          ),
+                          _buildSummaryCard(
+                            'Pasien Lama',
+                            summary['totalPasienLama'] ?? 0,
+                            Icons.history_rounded,
+                            Colors.indigo,
+                          ),
+                          _buildSummaryCard(
+                            'Kunjungan Hari Ini',
+                            summary['kunjunganHariIni'] ?? 0,
+                            Icons.today_rounded,
+                            Colors.cyan,
+                          ),
+                          _buildSummaryCard(
+                            'Rujukan',
+                            summary['totalRujukan'] ?? 0,
+                            Icons.swap_horiz_rounded,
+                            Colors.amber.shade800,
+                          ),
+                          _buildSummaryCard(
+                            'Rujukan Hari Ini',
+                            summary['rujukanHariIni'] ?? 0,
+                            Icons.event_repeat_rounded,
+                            Colors.deepOrange,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 16,
+                        crossAxisAlignment: WrapCrossAlignment.start,
+                        children: [
+                          _buildCountPanel('Diagnosis', diagnosis),
+                          _buildCountPanel('Obat diresepkan', medications),
+                          _buildCountPanel('Tindakan medis', treatments),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      _buildVisitTable(visits),
+                    ],
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  Map<String, int> _readCounts(Object? value) {
+    if (value is! Map) return {};
+    return value.map(
+      (key, count) => MapEntry(
+        key.toString(),
+        count is num ? count.toInt() : int.tryParse('$count') ?? 0,
       ),
     );
   }
 
   Widget _buildSummaryCard(
     String title,
-    String value,
+    Object value,
     IconData icon,
     Color color,
   ) {
+    return SizedBox(
+      width: 220,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 26),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$value',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCountPanel(String title, Map<String, int> counts) {
+    final entries = counts.entries.toList()
+      ..sort((first, second) => second.value.compareTo(first.value));
+    return SizedBox(
+      width: 360,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+            const Divider(height: 20),
+            if (entries.isEmpty)
+              const Text(
+                'Belum ada data pada bulan ini.',
+                style: TextStyle(color: Color(0xFF64748B)),
+              )
+            else
+              ...entries
+                  .take(10)
+                  .map(
+                    (entry) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(entry.key)),
+                          Text(
+                            '${entry.value}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVisitTable(List<Map<String, dynamic>> visits) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 26),
-          ),
-          const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF64748B),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 18,
-                  color: Color(0xFF1E293B),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildReportRow(String label, String count) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
-            ),
-          ),
-          Text(
-            count,
-            style: const TextStyle(
-              fontSize: 13,
+          const Text(
+            'Rincian Kunjungan dan Riwayat',
+            style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0D9488),
+              fontSize: 15,
+              color: Color(0xFF1E293B),
             ),
           ),
+          const SizedBox(height: 12),
+          if (visits.isEmpty)
+            const Text(
+              'Belum ada kunjungan pada bulan ini.',
+              style: TextStyle(color: Color(0xFF64748B)),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columns: const [
+                  DataColumn(label: Text('Tanggal')),
+                  DataColumn(label: Text('No. RM')),
+                  DataColumn(label: Text('Nama Pasien')),
+                  DataColumn(label: Text('Status')),
+                  DataColumn(label: Text('Diagnosis')),
+                  DataColumn(label: Text('Tindakan / Obat')),
+                ],
+                rows: visits.map((visit) {
+                  final date = DateTime.tryParse(
+                    '${visit['tanggalKunjungan'] ?? ''}',
+                  );
+                  return DataRow(
+                    cells: [
+                      DataCell(
+                        Text(
+                          date == null
+                              ? '-'
+                              : DateFormat('dd MMM yyyy').format(date),
+                        ),
+                      ),
+                      DataCell(Text('${visit['noRm'] ?? '-'}')),
+                      DataCell(Text('${visit['namaPasien'] ?? '-'}')),
+                      DataCell(Text('${visit['statusKunjungan'] ?? '-'}')),
+                      DataCell(Text('${visit['assessment'] ?? '-'}')),
+                      DataCell(
+                        Text(
+                          [visit['tindakanMedis'], visit['resepObat']]
+                              .where((value) => '$value'.trim().isNotEmpty)
+                              .join('; '),
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
         ],
       ),
     );

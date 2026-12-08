@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../models/patient_model.dart';
 import '../providers/patient_provider.dart';
 
 class PatientFormDialog extends StatefulWidget {
-  final PatientModel? patientToEdit; // Jika null, berarti mode tambah baru. Jika ada, mode edit.
+  final PatientModel?
+  patientToEdit; // Jika null, berarti mode tambah baru. Jika ada, mode edit.
 
   const PatientFormDialog({Key? key, this.patientToEdit}) : super(key: key);
 
@@ -14,15 +16,18 @@ class PatientFormDialog extends StatefulWidget {
 
 class _PatientFormDialogState extends State<PatientFormDialog> {
   final _formKey = GlobalKey<FormState>();
-  
+
   late TextEditingController _namaController;
   late TextEditingController _nikController;
   late TextEditingController _noRmController;
   late TextEditingController _tanggalLahirController;
   late TextEditingController _alamatController;
   late TextEditingController _noTeleponController;
+  late TextEditingController _namaKontakKeluargaController;
+  late TextEditingController _noTeleponKeluargaController;
   late TextEditingController _riwayatAlergiController;
-  
+  late TextEditingController _riwayatPenyakitController;
+
   String _jenisKelamin = 'Laki-laki';
   String _golonganDarah = 'O';
 
@@ -33,12 +38,25 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
     final p = widget.patientToEdit;
     _namaController = TextEditingController(text: p?.namaLengkap ?? '');
     _nikController = TextEditingController(text: p?.nik ?? '');
-    _noRmController = TextEditingController(text: p?.noRm ?? 'RM-2026-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}');
-    _tanggalLahirController = TextEditingController(text: p?.tanggalLahir ?? '1995-01-01');
+    _noRmController = TextEditingController(text: p?.noRm ?? '');
+    _tanggalLahirController = TextEditingController(
+      text: p?.tanggalLahir ?? '',
+    );
     _alamatController = TextEditingController(text: p?.alamat ?? '');
     _noTeleponController = TextEditingController(text: p?.noTelepon ?? '');
-    _riwayatAlergiController = TextEditingController(text: p?.riwayatAlergi ?? 'Tidak ada');
-    
+    _namaKontakKeluargaController = TextEditingController(
+      text: p?.namaKontakKeluarga ?? '',
+    );
+    _noTeleponKeluargaController = TextEditingController(
+      text: p?.noTeleponKeluarga ?? '',
+    );
+    _riwayatAlergiController = TextEditingController(
+      text: p?.riwayatAlergi ?? 'Tidak ada',
+    );
+    _riwayatPenyakitController = TextEditingController(
+      text: p?.riwayatPenyakit ?? 'Tidak ada',
+    );
+
     if (p != null) {
       _jenisKelamin = p.jenisKelamin.isNotEmpty ? p.jenisKelamin : 'Laki-laki';
       _golonganDarah = p.golonganDarah.isNotEmpty ? p.golonganDarah : 'O';
@@ -53,14 +71,20 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
     _tanggalLahirController.dispose();
     _alamatController.dispose();
     _noTeleponController.dispose();
+    _namaKontakKeluargaController.dispose();
+    _noTeleponKeluargaController.dispose();
     _riwayatAlergiController.dispose();
+    _riwayatPenyakitController.dispose();
     super.dispose();
   }
 
-  void _saveForm() async {
+  Future<void> _saveForm() async {
     if (_formKey.currentState!.validate()) {
       try {
-        final patientProvider = Provider.of<PatientProvider>(context, listen: false);
+        final patientProvider = Provider.of<PatientProvider>(
+          context,
+          listen: false,
+        );
 
         PatientModel newPatient = PatientModel(
           id: widget.patientToEdit?.id ?? '',
@@ -71,32 +95,41 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
           jenisKelamin: _jenisKelamin,
           alamat: _alamatController.text.trim(),
           noTelepon: _noTeleponController.text.trim(),
+          namaKontakKeluarga: _namaKontakKeluargaController.text.trim(),
+          noTeleponKeluarga: _noTeleponKeluargaController.text.trim(),
           riwayatAlergi: _riwayatAlergiController.text.trim(),
+          riwayatPenyakit: _riwayatPenyakitController.text.trim(),
           golonganDarah: _golonganDarah,
         );
 
+        String confirmationMessage;
         if (widget.patientToEdit == null) {
-          await patientProvider.addPatient(newPatient);
+          final savedPatient = await patientProvider.addPatient(newPatient);
+          confirmationMessage =
+              'Data pasien berhasil disimpan. No. RM: ${savedPatient.noRm}';
         } else {
-          // Jika implementasi edit ada di service/provider, panggil di sini
+          await patientProvider.updatePatient(newPatient.id, newPatient);
+          confirmationMessage = 'Data pasien berhasil diperbarui.';
         }
 
         if (mounted) {
           Navigator.of(context).pop();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Data pasien berhasil disimpan!'),
+            SnackBar(
+              content: Text(confirmationMessage),
               backgroundColor: Colors.teal,
             ),
           );
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal menyimpan data pasien: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Gagal menyimpan data pasien: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     }
   }
@@ -109,7 +142,10 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: Text(
         isEdit ? 'Edit Data Pasien' : 'Pendaftaran Pasien Baru',
-        style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF1E293B),
+        ),
       ),
       content: SizedBox(
         width: 500,
@@ -125,7 +161,11 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _noRmController,
-                        decoration: const InputDecoration(labelText: 'No. Rekam Medis (Auto)', border: OutlineInputBorder()),
+                        decoration: InputDecoration(
+                          labelText: 'No. Rekam Medis (Otomatis)',
+                          hintText: isEdit ? null : 'Dibuat saat data disimpan',
+                          border: const OutlineInputBorder(),
+                        ),
                         readOnly: true,
                       ),
                     ),
@@ -133,8 +173,13 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _nikController,
-                        decoration: const InputDecoration(labelText: 'NIK KTP', border: OutlineInputBorder()),
-                        validator: (val) => val!.isEmpty ? 'NIK wajib diisi' : null,
+                        decoration: const InputDecoration(
+                          labelText: 'NIK KTP',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) => val == null || val.trim().isEmpty
+                            ? 'NIK wajib diisi'
+                            : null,
                       ),
                     ),
                   ],
@@ -144,7 +189,10 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                 // Nama Lengkap
                 TextFormField(
                   controller: _namaController,
-                  decoration: const InputDecoration(labelText: 'Nama Lengkap Pasien', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'Nama Lengkap Pasien',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (val) => val!.isEmpty ? 'Nama wajib diisi' : null,
                 ),
                 const SizedBox(height: 16),
@@ -155,22 +203,30 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _jenisKelamin,
-                        decoration: const InputDecoration(labelText: 'Jenis Kelamin', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(
+                          labelText: 'Jenis Kelamin',
+                          border: OutlineInputBorder(),
+                        ),
                         items: ['Laki-laki', 'Perempuan'].map((String val) {
                           return DropdownMenuItem(value: val, child: Text(val));
                         }).toList(),
-                        onChanged: (val) => setState(() => _jenisKelamin = val!),
+                        onChanged: (val) =>
+                            setState(() => _jenisKelamin = val!),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _golonganDarah,
-                        decoration: const InputDecoration(labelText: 'Golongan Darah', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(
+                          labelText: 'Golongan Darah',
+                          border: OutlineInputBorder(),
+                        ),
                         items: ['A', 'B', 'AB', 'O', '-'].map((String val) {
                           return DropdownMenuItem(value: val, child: Text(val));
                         }).toList(),
-                        onChanged: (val) => setState(() => _golonganDarah = val!),
+                        onChanged: (val) =>
+                            setState(() => _golonganDarah = val!),
                       ),
                     ),
                   ],
@@ -183,14 +239,58 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                     Expanded(
                       child: TextFormField(
                         controller: _tanggalLahirController,
-                        decoration: const InputDecoration(labelText: 'Tanggal Lahir (YYYY-MM-DD)', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(
+                          labelText: 'Tanggal Lahir (YYYY-MM-DD)',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          final birthDate = DateTime.tryParse(
+                            value?.trim() ?? '',
+                          );
+                          if (birthDate == null) {
+                            return 'Tanggal lahir wajib diisi dengan format YYYY-MM-DD.';
+                          }
+                          if (birthDate.isAfter(DateTime.now())) {
+                            return 'Tanggal lahir tidak boleh di masa depan.';
+                          }
+                          return null;
+                        },
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextFormField(
                         controller: _noTeleponController,
-                        decoration: const InputDecoration(labelText: 'No. Telepon / WhatsApp', border: OutlineInputBorder()),
+                        decoration: const InputDecoration(
+                          labelText: 'No. Telepon / WhatsApp',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _namaKontakKeluargaController,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama kontak keluarga (opsional)',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _noTeleponKeluargaController,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(
+                          labelText: 'No. telepon keluarga (opsional)',
+                          border: OutlineInputBorder(),
+                        ),
                       ),
                     ),
                   ],
@@ -200,7 +300,10 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                 // Alamat
                 TextFormField(
                   controller: _alamatController,
-                  decoration: const InputDecoration(labelText: 'Alamat Domisili', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'Alamat Domisili',
+                    border: OutlineInputBorder(),
+                  ),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 16),
@@ -213,6 +316,16 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                     border: OutlineInputBorder(),
                   ),
                 ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _riwayatPenyakitController,
+                  decoration: const InputDecoration(
+                    labelText: 'Penyakit bawaan / kronis',
+                    hintText: 'Contoh: Hipertensi / Tidak ada',
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLines: 2,
+                ),
               ],
             ),
           ),
@@ -221,7 +334,10 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B))),
+          child: const Text(
+            'Batal',
+            style: TextStyle(color: Color(0xFF64748B)),
+          ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(

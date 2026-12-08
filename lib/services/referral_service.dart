@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/referral_model.dart';
 
 class ReferralService {
@@ -22,6 +23,23 @@ class ReferralService {
     }
   }
 
+  Future<void> createReferralForMedicalRecord(ReferralModel referral) async {
+    try {
+      final referralRef = _firestore
+          .collection('referrals')
+          .doc('soap_${referral.medicalRecordId}');
+      await _firestore.runTransaction((transaction) async {
+        final existingReferral = await transaction.get(referralRef);
+        if (existingReferral.exists) {
+          throw StateError('Surat rujukan untuk pemeriksaan ini sudah dibuat.');
+        }
+        transaction.set(referralRef, referral.toMap());
+      });
+    } catch (e) {
+      throw Exception('Gagal membuat surat rujukan: $e');
+    }
+  }
+
   // Memperbarui hasil pemeriksaan balik dari Rumah Sakit & mengubah status rujukan
   Future<void> updateReferralFeedback({
     required String referralId,
@@ -29,6 +47,13 @@ class ReferralService {
     required String statusBaru, // Contoh: 'Selesai' atau 'Dalam Perawatan RS'
   }) async {
     try {
+      if (!{'Dibuat', 'Dirujuk', 'Selesai'}.contains(statusBaru)) {
+        throw ArgumentError.value(
+          statusBaru,
+          'statusBaru',
+          'Status rujukan tidak valid.',
+        );
+      }
       await _firestore.collection('referrals').doc(referralId).update({
         'hasilPemeriksaanBalik': hasilBalik,
         'statusRujukan': statusBaru,

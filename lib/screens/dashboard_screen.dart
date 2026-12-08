@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/auth_provider.dart';
+import '../services/report_service.dart';
 import '../widgets/desktop_sidebar.dart';
 import '../widgets/top_header_bar.dart';
 
@@ -21,6 +23,24 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0; // Indeks menu aktif di sidebar
   double _sidebarWidth = 260;
+  final ReportService _reportService = ReportService();
+  late Future<Map<String, dynamic>> _dashboardSummary;
+
+  @override
+  void initState() {
+    super.initState();
+    _dashboardSummary = _loadDashboardSummary();
+  }
+
+  Future<Map<String, dynamic>> _loadDashboardSummary() {
+    final now = DateTime.now();
+    final month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    return _reportService.getMonthlyReportSummary(month);
+  }
+
+  void _refreshDashboard() {
+    setState(() => _dashboardSummary = _loadDashboardSummary());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +54,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<Widget> doctorScreens = [
       _buildHomeOverview(context),
       const PatientListScreen(),
-      SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: '', onOpenPatients: () { if (mounted) setState(() => _selectedIndex = 1); }),
+      SoapFormScreen(
+        patientId: '',
+        patientName: '',
+        noRm: '',
+        riwayatAlergi: '',
+        onOpenPatients: () {
+          if (mounted) setState(() => _selectedIndex = 1);
+        },
+      ),
       const ReferralListScreen(),
       const UserManagementScreen(),
       const ReportScreen(),
@@ -43,7 +71,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<Widget> nurseScreens = [
       _buildHomeOverview(context),
       const PatientListScreen(),
-      SoapFormScreen(patientId: '', patientName: '', noRm: '', riwayatAlergi: '', onOpenPatients: () { if (mounted) setState(() => _selectedIndex = 1); }),
+      SoapFormScreen(
+        patientId: '',
+        patientName: '',
+        noRm: '',
+        riwayatAlergi: '',
+        onOpenPatients: () {
+          if (mounted) setState(() => _selectedIndex = 1);
+        },
+      ),
       const ReferralListScreen(),
       const ReportScreen(),
     ];
@@ -70,7 +106,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               behavior: HitTestBehavior.translucent,
               onHorizontalDragUpdate: (details) {
                 setState(() {
-                  _sidebarWidth = (_sidebarWidth + details.delta.dx).clamp(200.0, 420.0).toDouble();
+                  _sidebarWidth = (_sidebarWidth + details.delta.dx)
+                      .clamp(200.0, 420.0)
+                      .toDouble();
                 });
               },
               child: SizedBox(
@@ -93,7 +131,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Expanded(
                   child: Container(
                     color: const Color(0xFFF8FAFC),
-                    child: activeScreens[_selectedIndex < activeScreens.length ? _selectedIndex : 0],
+                    child:
+                        activeScreens[_selectedIndex < activeScreens.length
+                            ? _selectedIndex
+                            : 0],
                   ),
                 ),
               ],
@@ -111,55 +152,180 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Ringkasan Operasional Fasyankes',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1E293B),
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Selamat datang kembali di sistem rekam medis terpadu Praktek Mandiri dr. Irwan.',
-            style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
-          ),
-          const SizedBox(height: 24),
-
-          // Kartu Statistik Cepat (Grid 3 Kolom)
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: _buildStatCard(
-                  title: 'Kunjungan Hari Ini',
-                  value: '12 Pasien',
-                  icon: Icons.people_outline_rounded,
-                  color: const Color(0xFF0D9488),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Ringkasan Operasional Fasyankes',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Data kunjungan dan rujukan diperbarui dari rekam medis.',
+                      style: TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildStatCard(
-                  title: 'Total Bulan Ini',
-                  value: '148 Pasien',
-                  icon: Icons.bar_chart_rounded,
-                  color: const Color(0xFF3B82F6),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildStatCard(
-                  title: 'Rujukan Aktif',
-                  value: '3 Kasus',
-                  icon: Icons.swap_horiz_rounded,
-                  color: const Color(0xFFF59E0B),
-                ),
+              IconButton(
+                tooltip: 'Muat ulang dashboard',
+                onPressed: _refreshDashboard,
+                icon: const Icon(Icons.refresh_rounded),
               ),
             ],
+          ),
+          const SizedBox(height: 24),
+          Expanded(
+            child: FutureBuilder<Map<String, dynamic>>(
+              future: _dashboardSummary,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          size: 40,
+                          color: Color(0xFF64748B),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Ringkasan dashboard gagal dimuat: ${snapshot.error}',
+                          textAlign: TextAlign.center,
+                        ),
+                        TextButton.icon(
+                          onPressed: _refreshDashboard,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Coba lagi'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF0D9488)),
+                  );
+                }
+
+                final summary = snapshot.data!;
+                final visits = List<Map<String, dynamic>>.from(
+                  summary['detailKunjungan'] as List? ?? const [],
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 16,
+                      children: [
+                        _buildStatCard(
+                          title: 'Kunjungan Hari Ini',
+                          value: '${summary['kunjunganHariIni'] ?? 0} pasien',
+                          icon: Icons.people_outline_rounded,
+                          color: const Color(0xFF0D9488),
+                        ),
+                        _buildStatCard(
+                          title: 'Kunjungan Bulan Ini',
+                          value: '${summary['totalKunjungan'] ?? 0} pasien',
+                          icon: Icons.bar_chart_rounded,
+                          color: const Color(0xFF3B82F6),
+                        ),
+                        _buildStatCard(
+                          title: 'Rujukan Aktif',
+                          value: '${summary['rujukanAktif'] ?? 0} kasus',
+                          icon: Icons.swap_horiz_rounded,
+                          color: const Color(0xFFF59E0B),
+                        ),
+                        _buildStatCard(
+                          title: 'Rujukan Hari Ini',
+                          value: '${summary['rujukanHariIni'] ?? 0} kasus',
+                          icon: Icons.event_repeat_rounded,
+                          color: const Color(0xFF8B5CF6),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+                    const Text(
+                      'Kunjungan Terbaru Bulan Ini',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: visits.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Belum ada data kunjungan untuk bulan ini.',
+                                style: TextStyle(color: Color(0xFF64748B)),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: visits.length > 8 ? 8 : visits.length,
+                              separatorBuilder: (context, index) =>
+                                  const Divider(height: 1),
+                              itemBuilder: (context, index) {
+                                final visit = visits[index];
+                                final patientName =
+                                    visit['namaPasien']?.toString() ?? '';
+                                return ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: const CircleAvatar(
+                                    backgroundColor: Color(0xFFE0F2F1),
+                                    child: Icon(
+                                      Icons.person_outline_rounded,
+                                      color: Color(0xFF0D9488),
+                                    ),
+                                  ),
+                                  title: Text(
+                                    patientName.isEmpty
+                                        ? 'Pasien ${visit['noRm'] ?? ''}'
+                                        : patientName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${visit['assessment'] ?? 'Diagnosis belum dicatat'}'
+                                    ' • ${visit['noRm'] ?? 'Tanpa No. RM'}',
+                                  ),
+                                  trailing: Text(
+                                    _displayDate(
+                                      visit['tanggalKunjungan']?.toString() ??
+                                          '',
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
     );
+  }
+
+  String _displayDate(String value) {
+    final date = DateTime.tryParse(value);
+    if (date == null) return value;
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
   // Helper Widget Kartu Statistik
@@ -170,6 +336,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required Color color,
   }) {
     return Container(
+      width: 260,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -194,19 +361,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Icon(icon, color: color, size: 28),
           ),
           const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(fontSize: 18, color: Color(0xFF1E293B), fontWeight: FontWeight.bold),
-              ),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    color: Color(0xFF1E293B),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

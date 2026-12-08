@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+
 import '../models/patient_model.dart';
 import '../models/medical_record_model.dart';
 import '../providers/soap_provider.dart';
@@ -10,7 +11,8 @@ import 'soap_form_screen.dart';
 class PatientDetailScreen extends StatefulWidget {
   final PatientModel patient;
 
-  const PatientDetailScreen({Key? key, required this.patient}) : super(key: key);
+  const PatientDetailScreen({Key? key, required this.patient})
+    : super(key: key);
 
   @override
   State<PatientDetailScreen> createState() => _PatientDetailScreenState();
@@ -22,7 +24,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     super.initState();
     // Tarik data riwayat medis pasien berdasarkan ID pasien
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<SoapProvider>(context, listen: false).fetchPatientHistory(widget.patient.id);
+      Provider.of<SoapProvider>(
+        context,
+        listen: false,
+      ).fetchPatientHistory(widget.patient.id);
     });
   }
 
@@ -59,7 +64,11 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                   const CircleAvatar(
                     radius: 30,
                     backgroundColor: Color(0xFF0D9488),
-                    child: Icon(Icons.person_rounded, size: 36, color: Colors.white),
+                    child: Icon(
+                      Icons.person_rounded,
+                      size: 36,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(width: 20),
                   Expanded(
@@ -78,7 +87,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF0D9488).withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(6),
@@ -99,15 +111,55 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                           children: [
                             _buildInfoItem('NIK', widget.patient.nik),
                             const SizedBox(width: 24),
-                            _buildInfoItem('Jenis Kelamin', widget.patient.jenisKelamin),
+                            _buildInfoItem(
+                              'Jenis Kelamin',
+                              widget.patient.jenisKelamin,
+                            ),
                             const SizedBox(width: 24),
-                            _buildInfoItem('Gol. Darah', widget.patient.golonganDarah),
+                            _buildInfoItem(
+                              'Gol. Darah',
+                              widget.patient.golonganDarah,
+                            ),
                             const SizedBox(width: 24),
-                            _buildInfoItem('No. Telepon', widget.patient.noTelepon),
+                            _buildInfoItem(
+                              'No. Telepon',
+                              widget.patient.noTelepon,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 6),
                         _buildInfoItem('Alamat', widget.patient.alamat),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 24,
+                          runSpacing: 8,
+                          children: [
+                            _buildInfoItem(
+                              'Kontak keluarga',
+                              widget.patient.namaKontakKeluarga.isEmpty
+                                  ? '-'
+                                  : '${widget.patient.namaKontakKeluarga} '
+                                        '${widget.patient.noTeleponKeluarga}',
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 24,
+                          runSpacing: 8,
+                          children: [
+                            _buildInfoItem(
+                              'Umur',
+                              widget.patient.umur == null
+                                  ? '-'
+                                  : '${widget.patient.umur} tahun',
+                            ),
+                            _buildInfoItem(
+                              'Penyakit bawaan',
+                              widget.patient.riwayatPenyakit,
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -139,6 +191,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                           patientName: widget.patient.namaLengkap,
                           noRm: widget.patient.noRm,
                           riwayatAlergi: widget.patient.riwayatAlergi,
+                          riwayatPenyakit: widget.patient.riwayatPenyakit,
                         ),
                       ),
                     );
@@ -148,7 +201,9 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0D9488),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ],
@@ -158,78 +213,171 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             // Daftar Linimasa Rekam Medis
             Expanded(
               child: soapProvider.isLoading
-                  ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D9488)))
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF0D9488),
+                      ),
+                    )
                   : soapProvider.historyError != null
-                      ? Center(child: Text('Gagal memuat riwayat: ${soapProvider.historyError}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent)))
-                      : soapProvider.patientHistory.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'Belum ada riwayat rekam medis untuk pasien ini.',
-                            style: TextStyle(color: Color(0xFF64748B), fontSize: 14),
-                          ),
-                        )
-                      : ListView.builder(
-                          itemCount: soapProvider.patientHistory.length,
-                          itemBuilder: (context, index) {
-                            MedicalRecordModel record = soapProvider.patientHistory[index];
-                            
-                            // Format tanggal kunjungan
-                            String formattedDate = record.tanggalKunjungan;
-                            try {
-                              DateTime dt = DateTime.parse(record.tanggalKunjungan);
-                              formattedDate = DateFormat('dd MMM yyyy, HH:mm', 'id_ID').format(dt);
-                            } catch (_) {}
+                  ? Center(
+                      child: Text(
+                        'Gagal memuat riwayat: ${soapProvider.historyError}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.redAccent),
+                      ),
+                    )
+                  : soapProvider.patientHistory.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'Belum ada riwayat rekam medis untuk pasien ini.',
+                        style: TextStyle(
+                          color: Color(0xFF64748B),
+                          fontSize: 14,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: soapProvider.patientHistory.length,
+                      itemBuilder: (context, index) {
+                        MedicalRecordModel record =
+                            soapProvider.patientHistory[index];
 
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 16),
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                        // Format tanggal kunjungan
+                        String formattedDate = record.tanggalKunjungan;
+                        try {
+                          DateTime dt = DateTime.parse(record.tanggalKunjungan);
+                          formattedDate = DateFormat(
+                            'dd MMM yyyy, HH:mm',
+                            'id_ID',
+                          ).format(dt);
+                        } catch (_) {}
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Header Kunjungan
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Header Kunjungan
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.event_note_rounded, size: 20, color: Color(0xFF0D9488)),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            formattedDate,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 14,
-                                              color: Color(0xFF1E293B),
-                                            ),
-                                          ),
-                                        ],
+                                      const Icon(
+                                        Icons.event_note_rounded,
+                                        size: 20,
+                                        color: Color(0xFF0D9488),
                                       ),
+                                      const SizedBox(width: 8),
                                       Text(
-                                        'Pemeriksa: ${record.namaDokter}',
-                                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
+                                        formattedDate,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                          color: Color(0xFF1E293B),
+                                        ),
                                       ),
                                     ],
                                   ),
-                                  const Divider(height: 20, color: Color(0xFFF1F5F9)),
-
-                                  // Isi SOAP
-                                  _buildSoapRow('S (Subjective):', record.subjective),
-                                  const SizedBox(height: 6),
-                                  _buildSoapRow('O (Objective):', record.objective),
-                                  const SizedBox(height: 6),
-                                  _buildSoapRow('A (Assessment):', record.assessment),
-                                  const SizedBox(height: 6),
-                                  _buildSoapRow('P (Plan / Terapi):', record.plan),
+                                  Text(
+                                    'Pemeriksa: ${record.namaDokter}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF64748B),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ],
                               ),
-                            );
-                          },
-                        ),
+                              const Divider(
+                                height: 20,
+                                color: Color(0xFFF1F5F9),
+                              ),
+
+                              // Isi SOAP
+                              _buildSoapRow(
+                                'S (Subjective):',
+                                record.subjective,
+                              ),
+                              const SizedBox(height: 6),
+                              _buildSoapRow('O (Objective):', record.objective),
+                              const SizedBox(height: 6),
+                              _buildSoapRow(
+                                'A (Assessment):',
+                                record.assessment,
+                              ),
+                              const SizedBox(height: 6),
+                              _buildSoapRow('P (Plan / Terapi):', record.plan),
+                              if (record.riwayatPenyakit.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                _buildSoapRow(
+                                  'Riwayat penyakit:',
+                                  record.riwayatPenyakit,
+                                ),
+                              ],
+                              if (record
+                                  .riwayatPenyakitKeluarga
+                                  .isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                _buildSoapRow(
+                                  'Riwayat keluarga:',
+                                  record.riwayatPenyakitKeluarga,
+                                ),
+                              ],
+                              if (record.pemeriksaanFisik.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                _buildSoapRow(
+                                  'Pemeriksaan fisik:',
+                                  record.pemeriksaanFisik,
+                                ),
+                              ],
+                              if (record.tindakanMedis.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                _buildSoapRow(
+                                  'Tindakan medis:',
+                                  record.tindakanMedis,
+                                ),
+                              ],
+                              if (record.pemeriksaanPenunjang.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                _buildSoapRow(
+                                  'Penunjang:',
+                                  record.pemeriksaanPenunjang,
+                                ),
+                              ],
+                              if (record.resepObat.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                _buildSoapRow(
+                                  'Resep:',
+                                  record.resepObat
+                                      .map(
+                                        (obat) =>
+                                            '${obat['namaObat'] ?? ''} '
+                                            '${obat['jumlah'] ?? ''} '
+                                            '${obat['aturanPakai'] ?? ''}',
+                                      )
+                                      .join('; '),
+                                ),
+                              ],
+                              if (record.kepatuhanTerapi.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                _buildSoapRow(
+                                  'Kepatuhan terapi:',
+                                  record.kepatuhanTerapi,
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),
@@ -241,9 +389,19 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+        ),
         const SizedBox(height: 2),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF1E293B),
+          ),
+        ),
       ],
     );
   }
@@ -256,7 +414,11 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
           width: 130,
           child: Text(
             label,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0D9488)),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              color: Color(0xFF0D9488),
+            ),
           ),
         ),
         Expanded(

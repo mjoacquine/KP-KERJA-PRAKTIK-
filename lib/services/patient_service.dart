@@ -1,8 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/patient_model.dart';
 
 class PatientService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  Future<PatientModel?> getPatientById(String id) async {
+    try {
+      final document = await _firestore.collection('patients').doc(id).get();
+      if (!document.exists || document.data() == null) return null;
+      return PatientModel.fromMap(document.data()!, document.id);
+    } catch (e) {
+      throw Exception('Gagal memuat data pasien: $e');
+    }
+  }
 
   // Mendapatkan daftar seluruh pasien (Stream real-time)
   Stream<List<PatientModel>> getPatients() {
@@ -14,9 +25,14 @@ class PatientService {
   }
 
   // Menambah pasien baru ke Firestore
-  Future<void> addPatient(PatientModel patient) async {
+  Future<PatientModel> addPatient(PatientModel patient) async {
     try {
-      await _firestore.collection('patients').add(patient.toMap());
+      await _ensureUniqueNik(patient.nik);
+      final patientRef = _firestore.collection('patients').doc();
+      final noRm = 'RM-${DateTime.now().year}-${patientRef.id.toUpperCase()}';
+      final savedPatient = patient.copyWith(id: patientRef.id, noRm: noRm);
+      await patientRef.set(savedPatient.toMap());
+      return savedPatient;
     } catch (e) {
       throw Exception('Gagal menambahkan pasien: $e');
     }
@@ -25,9 +41,23 @@ class PatientService {
   // Mengupdate data pasien
   Future<void> updatePatient(String id, PatientModel patient) async {
     try {
+      await _ensureUniqueNik(patient.nik, exceptId: id);
       await _firestore.collection('patients').doc(id).update(patient.toMap());
     } catch (e) {
       throw Exception('Gagal memperbarui data pasien: $e');
+    }
+  }
+
+  Future<void> _ensureUniqueNik(String nik, {String? exceptId}) async {
+    final normalizedNik = nik.trim();
+    if (normalizedNik.isEmpty) return;
+    final duplicates = await _firestore
+        .collection('patients')
+        .where('nik', isEqualTo: normalizedNik)
+        .limit(2)
+        .get();
+    if (duplicates.docs.any((document) => document.id != exceptId)) {
+      throw StateError('NIK tersebut sudah terdaftar pada pasien lain.');
     }
   }
 
@@ -45,27 +75,81 @@ class PatientService {
   Future<List<PatientModel>> searchPatients(String query) async {
     try {
       String formattedQuery = query.toLowerCase().trim();
-      
+
       // Tarik semua data pasien untuk difilter secara fleksibel di sisi klien
       QuerySnapshot snapshot = await _firestore.collection('patients').get();
-      
+
       List<PatientModel> allPatients = snapshot.docs.map((doc) {
         return PatientModel.fromMap(doc.data() as Map<String, dynamic>, doc.id);
       }).toList();
-
-      if (formattedQuery.isEmpty) return allPatients;
-
-      // Filter toleran pencarian (nama mengandung kata, atau No. RM / NIK mirip)
-      return allPatients.where((patient) {
-        final nameMatch = patient.namaLengkap.toLowerCase().contains(formattedQuery);
-        final rmMatch = patient.noRm.toLowerCase().contains(formattedQuery);
-        final nikMatch = patient.nik.toLowerCase().contains(formattedQuery);
-        final addressMatch = patient.alamat.toLowerCase().contains(formattedQuery);
-
-        return nameMatch || rmMatch || nikMatch || addressMatch;
-      }).toList();
+      return filterPatients(allPatients, formattedQuery);
     } catch (e) {
       throw Exception('Gagal melakukan pencarian pasien: $e');
     }
+  }
+
+  List<PatientModel> filterPatients(List<PatientModel> patients, String query) {
+    final formattedQuery = query.toLowerCase().trim();
+    if (formattedQuery.isEmpty) return patients;
+    return patients.where((patient) {
+      final directMatch = [
+        patient.namaLengkap,
+        patient.noRm,
+        patient.nik,
+        patient.noTelepon,
+        patient.namaKontakKeluarga,
+        patient.noTeleponKeluarga,
+        patient.alamat,
+      ].any((value) => value.toLowerCase().contains(formattedQuery));
+      return directMatch ||
+          _matchesWordsWithTypo(patient.namaLengkap, formattedQuery) ||
+          _matchesWordsWithTypo(patient.alamat, formattedQuery);
+    }).toList();
+  }
+
+  bool _matchesWordsWithTypo(String value, String query) {
+    final queryWords = query
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((word) => word.isNotEmpty);
+    final valueWords = value
+        .toLowerCase()
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((word) => word.isNotEmpty)
+        .toList();
+    return queryWords.isNotEmpty &&
+        queryWords.every(
+          (queryWord) => valueWords.any(
+            (valueWord) =>
+                valueWord.contains(queryWord) ||
+                _editDistanceAtMost(
+                  queryWord,
+                  valueWord,
+                  queryWord.length < 6 ? 1 : 2,
+                ),
+          ),
+        );
+  }
+
+  bool _editDistanceAtMost(String first, String second, int maximum) {
+    if ((first.length - second.length).abs() > maximum) return false;
+    var previous = List<int>.generate(second.length + 1, (index) => index);
+    for (var row = 1; row <= first.length; row++) {
+      final current = List<int>.filled(second.length + 1, 0);
+      current[0] = row;
+      var rowMinimum = current[0];
+      for (var column = 1; column <= second.length; column++) {
+        final substitutionCost =
+            first.codeUnitAt(row - 1) == second.codeUnitAt(column - 1) ? 0 : 1;
+        current[column] = [
+          current[column - 1] + 1,
+          previous[column] + 1,
+          previous[column - 1] + substitutionCost,
+        ].reduce((a, b) => a < b ? a : b);
+        if (current[column] < rowMinimum) rowMinimum = current[column];
+      }
+      if (rowMinimum > maximum) return false;
+      previous = current;
+    }
+    return previous[second.length] <= maximum;
   }
 }
