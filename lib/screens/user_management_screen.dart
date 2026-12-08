@@ -287,13 +287,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            tooltip: canEdit
-                ? 'Ubah profil perawat'
-                : 'Profil dokter tidak dapat diubah',
-            onPressed: canEdit ? () => _showEditNurseDialog(staff) : null,
-            icon: const Icon(Icons.edit_outlined),
-          ),
+          if (canEdit)
+            IconButton(
+              tooltip: 'Ubah profil perawat',
+              onPressed: () => _showEditNurseDialog(staff),
+              icon: const Icon(Icons.edit_outlined),
+            ),
           Chip(
             label: Text(
               staff.role.toUpperCase(),
@@ -301,18 +300,13 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             ),
             backgroundColor: roleColor,
           ),
-          IconButton(
-            tooltip: isCurrentUser
-                ? 'Profil akun yang sedang digunakan tidak dapat dihapus'
-                : staff.role != 'perawat'
-                ? 'Hanya akun perawat yang dapat dihapus'
-                : 'Hapus profil perawat',
-            onPressed: !canDelete
-                ? null
-                : () =>
-                      _confirmDeleteUser(staff, currentUserUid: currentUserUid),
-            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-          ),
+          if (canDelete)
+            IconButton(
+              tooltip: 'Hapus profil perawat',
+              onPressed: () =>
+                  _confirmDeleteUser(staff, currentUserUid: currentUserUid),
+              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            ),
         ],
       ),
     );

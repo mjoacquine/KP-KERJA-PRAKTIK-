@@ -8,7 +8,7 @@ import '../widgets/top_header_bar.dart';
 
 // Import halaman-halaman modul yang akan ditampilkan di dalam konten dashboard
 import 'patient_list_screen.dart';
-import 'soap_form_screen.dart';
+import 'soap_patient_selection_screen.dart';
 import 'referral_list_screen.dart';
 import 'report_screen.dart';
 import 'user_management_screen.dart';
@@ -54,11 +54,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<Widget> doctorScreens = [
       _buildHomeOverview(context),
       const PatientListScreen(),
-      SoapFormScreen(
-        patientId: '',
-        patientName: '',
-        noRm: '',
-        riwayatAlergi: '',
+      SoapPatientSelectionScreen(
         onOpenPatients: () {
           if (mounted) setState(() => _selectedIndex = 1);
         },
@@ -71,11 +67,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final List<Widget> nurseScreens = [
       _buildHomeOverview(context),
       const PatientListScreen(),
-      SoapFormScreen(
-        patientId: '',
-        patientName: '',
-        noRm: '',
-        riwayatAlergi: '',
+      SoapPatientSelectionScreen(
         onOpenPatients: () {
           if (mounted) setState(() => _selectedIndex = 1);
         },

@@ -6,7 +6,6 @@ import '../models/patient_model.dart';
 import '../models/medical_record_model.dart';
 import '../providers/soap_provider.dart';
 import '../widgets/allergy_alert_banner.dart';
-import 'soap_form_screen.dart';
 
 class PatientDetailScreen extends StatefulWidget {
   final PatientModel patient;
@@ -168,45 +167,13 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
             ),
             const SizedBox(height: 24),
 
-            // Judul Bagian Linimasa & Tombol Mulai Periksa SOAP Baru
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Linimasa Riwayat Kunjungan & SOAP',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E293B),
-                  ),
-                ),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    // Navigasi ke Form Pemeriksaan SOAP baru untuk pasien ini
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => SoapFormScreen(
-                          patientId: widget.patient.id,
-                          patientName: widget.patient.namaLengkap,
-                          noRm: widget.patient.noRm,
-                          riwayatAlergi: widget.patient.riwayatAlergi,
-                          riwayatPenyakit: widget.patient.riwayatPenyakit,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.medical_services_rounded, size: 18),
-                  label: const Text('Mulai Pemeriksaan SOAP'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0D9488),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-              ],
+            const Text(
+              'Riwayat Kunjungan',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1E293B),
+              ),
             ),
             const SizedBox(height: 16),
 

@@ -295,8 +295,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                             color: Color(0xFF0D9488),
                                             size: 20,
                                           ),
-                                          tooltip:
-                                              'Lihat detail dan rekam medis',
+                                          tooltip: 'Lihat riwayat kunjungan',
                                           onPressed: () {
                                             Navigator.push(
                                               context,

@@ -15,7 +15,7 @@ import 'providers/report_provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/patient_list_screen.dart';
-import 'screens/soap_form_screen.dart';
+import 'screens/soap_patient_selection_screen.dart';
 import 'screens/referral_list_screen.dart';
 import 'screens/report_screen.dart';
 import 'screens/user_management_screen.dart';
@@ -108,11 +108,8 @@ class MyApp extends StatelessWidget {
           '/dashboard-dokter': (context) => const DashboardScreen(),
           '/dashboard-perawat': (context) => const DashboardScreen(),
           '/patients': (context) => const PatientListScreen(),
-          '/soap-form': (context) => const SoapFormScreen(
-            patientId: '',
-            patientName: '',
-            noRm: '',
-            riwayatAlergi: '',
+          '/soap-form': (context) => SoapPatientSelectionScreen(
+            onOpenPatients: () => Navigator.pushNamed(context, '/patients'),
           ),
           '/referrals': (context) => const ReferralListScreen(),
           '/reports': (context) => const ReportScreen(),
