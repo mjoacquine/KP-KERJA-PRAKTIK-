@@ -42,6 +42,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() => _dashboardSummary = _loadDashboardSummary());
   }
 
+  void _selectSectionForRole({
+    required int doctorIndex,
+    required int nurseIndex,
+  }) {
+    final role = context.read<AuthProvider>().currentUser?.role.toLowerCase();
+    if (!mounted) return;
+    setState(
+      () => _selectedIndex = role == 'dokter' ? doctorIndex : nurseIndex,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
@@ -225,24 +236,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           value: '${summary['kunjunganHariIni'] ?? 0} pasien',
                           icon: Icons.people_outline_rounded,
                           color: const Color(0xFF0D9488),
+                          onTap: () => _selectSectionForRole(
+                            doctorIndex: 5,
+                            nurseIndex: 4,
+                          ),
                         ),
                         _buildStatCard(
                           title: 'Kunjungan Bulan Ini',
                           value: '${summary['totalKunjungan'] ?? 0} pasien',
                           icon: Icons.bar_chart_rounded,
                           color: const Color(0xFF3B82F6),
+                          onTap: () => _selectSectionForRole(
+                            doctorIndex: 5,
+                            nurseIndex: 4,
+                          ),
                         ),
                         _buildStatCard(
                           title: 'Rujukan Aktif',
                           value: '${summary['rujukanAktif'] ?? 0} kasus',
                           icon: Icons.swap_horiz_rounded,
                           color: const Color(0xFFF59E0B),
+                          onTap: () => _selectSectionForRole(
+                            doctorIndex: 3,
+                            nurseIndex: 3,
+                          ),
                         ),
                         _buildStatCard(
                           title: 'Rujukan Hari Ini',
                           value: '${summary['rujukanHariIni'] ?? 0} kasus',
                           icon: Icons.event_repeat_rounded,
                           color: const Color(0xFF8B5CF6),
+                          onTap: () => _selectSectionForRole(
+                            doctorIndex: 3,
+                            nurseIndex: 3,
+                          ),
                         ),
                       ],
                     ),
@@ -326,60 +353,68 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String value,
     required IconData icon,
     required Color color,
+    required VoidCallback onTap,
   }) {
-    return Container(
-      width: 260,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+        child: Container(
+          width: 260,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 28),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF64748B),
-                    fontWeight: FontWeight.w500,
-                  ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    color: Color(0xFF1E293B),
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Icon(icon, color: color, size: 28),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF64748B),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        color: Color(0xFF1E293B),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

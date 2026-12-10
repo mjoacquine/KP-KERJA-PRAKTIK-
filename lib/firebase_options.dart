@@ -8,11 +8,14 @@ class DefaultFirebaseOptions {
     }
 
     switch (defaultTargetPlatform) {
-      case TargetPlatform.windows:
       case TargetPlatform.macOS:
         return macos;
-      default:
+      case TargetPlatform.windows:
         return windows;
+      default:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions are not supported for this platform.',
+        );
     }
   }
 
