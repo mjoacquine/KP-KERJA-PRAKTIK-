@@ -48,6 +48,20 @@ class SoapProvider with ChangeNotifier {
     }
   }
 
+  Future<void> saveDoctorAssessment(MedicalRecordModel record) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+      await _medicalRecordService.saveDoctorAssessment(record);
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> completeDoctorAssessment({
     required MedicalRecordModel record,
     required String doctorUid,

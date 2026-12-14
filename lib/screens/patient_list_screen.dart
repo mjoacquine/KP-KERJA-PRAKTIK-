@@ -374,8 +374,12 @@ class _PatientListScreenState extends State<PatientListScreen> {
                                 ],
                               );
                             }).toList(),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
             ),

@@ -31,6 +31,31 @@ class MedicalRecordService {
     }
   }
 
+  Future<void> saveDoctorAssessment(MedicalRecordModel record) async {
+    try {
+      final records = _firestore.collection('medical_records');
+      final previousVisits = await records
+          .where('patientId', isEqualTo: record.patientId)
+          .get();
+      if (previousVisits.docs.any(
+        (document) =>
+            document.data()['statusSoap'] == 'menunggu_dokter',
+      )) {
+        throw StateError(
+          'Pasien ini sudah memiliki pemeriksaan yang menunggu dokter.',
+        );
+      }
+      final recordData = record.toMap();
+      recordData['statusKunjungan'] = previousVisits.docs.isEmpty
+          ? 'Baru'
+          : 'Lama';
+      recordData['statusSoap'] = 'selesai';
+      await records.add(recordData);
+    } catch (e) {
+      throw Exception('Gagal menyimpan pemeriksaan dokter: $e');
+    }
+  }
+
   Future<void> completeDoctorAssessment({
     required MedicalRecordModel record,
     required String doctorUid,

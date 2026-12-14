@@ -205,14 +205,10 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
       return;
     }
     final isDoctor = authUser.role.toLowerCase() == 'dokter';
-    if (isDoctor != (widget.draftRecord != null)) {
+    if (!isDoctor && widget.draftRecord != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isDoctor
-                ? 'Dokter hanya dapat melengkapi pemeriksaan dari antrean.'
-                : 'Hanya dokter yang dapat melengkapi draf pemeriksaan.',
-          ),
+        const SnackBar(
+          content: Text('Hanya dokter yang dapat melengkapi kiriman perawat.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -223,13 +219,21 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
       ConfirmDialog.show(
         context: context,
         title: isDoctor
-            ? 'Konfirmasi Penyelesaian SOAP'
-            : 'Simpan Pemeriksaan Perawat',
+            ? widget.draftRecord == null
+                  ? 'Simpan pemeriksaan dokter'
+                  : 'Selesaikan SOAP'
+            : 'Simpan pemeriksaan perawat',
         message:
             isDoctor
-                ? 'Selesaikan SOAP untuk pasien ${widget.patientName}?'
+                ? widget.draftRecord == null
+                      ? 'Simpan hasil pemeriksaan dokter untuk ${widget.patientName}?'
+                      : 'Lengkapi SOAP untuk pasien ${widget.patientName}?'
                 : 'Simpan tanda vital dan riwayat pasien ${widget.patientName} untuk diteruskan ke dokter?',
-        confirmText: isDoctor ? 'Selesaikan SOAP' : 'Kirim ke Dokter',
+        confirmText: isDoctor
+            ? widget.draftRecord == null
+                  ? 'Simpan pemeriksaan'
+                  : 'Selesaikan SOAP'
+            : 'Kirim ke Dokter',
         onConfirm: () async {
           try {
             final soapProvider = Provider.of<SoapProvider>(
@@ -241,11 +245,15 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                 : _buildNurseRecord(authUser.uid, authUser.namaLengkap);
 
             if (isDoctor) {
-              await soapProvider.completeDoctorAssessment(
-                record: newRecord,
-                doctorUid: authUser.uid,
-                doctorName: authUser.namaLengkap,
-              );
+              if (widget.draftRecord == null) {
+                await soapProvider.saveDoctorAssessment(newRecord);
+              } else {
+                await soapProvider.completeDoctorAssessment(
+                  record: newRecord,
+                  doctorUid: authUser.uid,
+                  doctorName: authUser.namaLengkap,
+                );
+              }
             } else {
               await soapProvider.saveNurseAssessment(newRecord);
             }
@@ -271,7 +279,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                   content: Text(
                     sickLeavePrintError == null
                         ? isDoctor
-                            ? 'SOAP selesai disimpan!'
+                            ? widget.draftRecord == null
+                                  ? 'Pemeriksaan dokter berhasil disimpan.'
+                                  : 'SOAP selesai disimpan!'
                             : 'Pemeriksaan perawat terkirim ke antrean dokter.'
                         : 'SOAP tersimpan, tetapi surat sakit gagal dicetak: '
                               '$sickLeavePrintError',
@@ -326,7 +336,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
   }
 
   MedicalRecordModel _buildDoctorRecord(String uid, String name) {
-    final draft = widget.draftRecord!;
+    final draft = widget.draftRecord;
+    final visitDate = draft?.tanggalKunjungan ??
+        DateTime.now().toIso8601String();
     final resepData = _resepList
         .map((item) {
           return {
@@ -342,18 +354,18 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
         )
         .toList();
     return MedicalRecordModel(
-      id: draft.id,
-      patientId: draft.patientId,
-      noRm: draft.noRm,
-      tanggalKunjungan: draft.tanggalKunjungan,
+      id: draft?.id ?? '',
+      patientId: draft?.patientId ?? widget.patientId,
+      noRm: draft?.noRm ?? widget.noRm,
+      tanggalKunjungan: visitDate,
       dokterUid: uid,
       namaDokter: name,
-      namaPasien: draft.namaPasien,
-      namaPerawat: draft.namaPerawat,
-      perawatUid: draft.perawatUid,
-      riwayatAlergi: draft.riwayatAlergi,
+      namaPasien: draft?.namaPasien ?? widget.patientName,
+      namaPerawat: draft?.namaPerawat ?? '',
+      perawatUid: draft?.perawatUid ?? '',
+      riwayatAlergi: draft?.riwayatAlergi ?? widget.riwayatAlergi,
       needsReferral: _needsReferral,
-      statusKunjungan: draft.statusKunjungan,
+      statusKunjungan: draft?.statusKunjungan ?? '',
       statusSoap: 'selesai',
       subjective: _subjectiveController.text.trim(),
       objective: _objectiveController.text.trim(),
@@ -363,12 +375,17 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
       resepObat: resepData,
       riwayatPenyakit: _riwayatPenyakitController.text.trim(),
       riwayatPenyakitKeluarga: _riwayatKeluargaController.text.trim(),
-      tekananDarah: draft.tekananDarah,
-      suhu: draft.suhu,
-      beratBadan: draft.beratBadan,
-      tinggiBadan: draft.tinggiBadan,
-      denyutNadi: draft.denyutNadi,
-      frekuensiNapas: draft.frekuensiNapas,
+      tekananDarah:
+          draft?.tekananDarah ?? _tekananDarahController.text.trim(),
+      suhu: draft?.suhu ?? _suhuController.text.trim(),
+      beratBadan:
+          draft?.beratBadan ?? _beratBadanController.text.trim(),
+      tinggiBadan:
+          draft?.tinggiBadan ?? _tinggiBadanController.text.trim(),
+      denyutNadi:
+          draft?.denyutNadi ?? _denyutNadiController.text.trim(),
+      frekuensiNapas:
+          draft?.frekuensiNapas ?? _frekuensiNapasController.text.trim(),
       pemeriksaanFisik: _pemeriksaanFisikController.text.trim(),
       tindakanMedis: _tindakanMedisController.text.trim(),
       pemeriksaanPenunjang: _pemeriksaanPenunjangController.text.trim(),
@@ -393,6 +410,11 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     final isDoctor =
         Provider.of<AuthProvider>(context).currentUser?.role.toLowerCase() ==
         'dokter';
+    final pageTitle = !isDoctor
+        ? 'Pemeriksaan perawat'
+        : widget.draftRecord == null
+        ? 'Pemeriksaan dokter'
+        : 'Lengkapi SOAP';
     final patientHistory = soapProvider.patientHistory
         .where((record) => record.id != widget.draftRecord?.id)
         .toList();
@@ -449,7 +471,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          '${isDoctor ? 'Lengkapi SOAP' : 'Pemeriksaan Perawat'}: '
+          '$pageTitle: '
           '${widget.patientName} (${widget.noRm})',
         ),
         backgroundColor: const Color(0xFF0D9488),
@@ -582,32 +604,38 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                             _buildVitalField(
                               _tekananDarahController,
                               'Tekanan darah (mmHg)',
-                              readOnly: true,
+                              readOnly: widget.draftRecord != null,
+                              isDoctorField: isDoctor,
                             ),
                             _buildVitalField(
                               _suhuController,
                               'Suhu (°C)',
-                              readOnly: true,
+                              readOnly: widget.draftRecord != null,
+                              isDoctorField: isDoctor,
                             ),
                             _buildVitalField(
                               _beratBadanController,
                               'Berat badan (kg)',
-                              readOnly: true,
+                              readOnly: widget.draftRecord != null,
+                              isDoctorField: isDoctor,
                             ),
                             _buildVitalField(
                               _tinggiBadanController,
                               'Tinggi badan (cm)',
-                              readOnly: true,
+                              readOnly: widget.draftRecord != null,
+                              isDoctorField: isDoctor,
                             ),
                             _buildVitalField(
                               _denyutNadiController,
                               'Nadi (x/menit)',
-                              readOnly: true,
+                              readOnly: widget.draftRecord != null,
+                              isDoctorField: isDoctor,
                             ),
                             _buildVitalField(
                               _frekuensiNapasController,
                               'Napas (x/menit)',
-                              readOnly: true,
+                              readOnly: widget.draftRecord != null,
+                              isDoctorField: isDoctor,
                             ),
                           ],
                         ),
@@ -1019,6 +1047,11 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
 
   Widget _buildWorkflowBanner(bool isDoctor) {
     final isDraft = widget.draftRecord != null;
+    final message = isDoctor
+        ? isDraft
+              ? 'Kiriman perawat oleh ${widget.draftRecord!.namaPerawat.isEmpty ? 'staf perawat' : widget.draftRecord!.namaPerawat}. Tanda vital berwarna hijau dikunci; lengkapi bagian berwarna kuning.'
+              : 'Pemeriksaan dimulai langsung oleh dokter. Isi SOAP dan seluruh tanda vital yang diperlukan.'
+        : 'Isi riwayat pasien/keluarga dan tanda vital. Dokter akan melengkapi bagian SOAP berikutnya.';
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(14),
@@ -1043,9 +1076,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            isDoctor && isDraft
-                ? 'Pasien ini sudah diperiksa oleh ${widget.draftRecord!.namaPerawat.isEmpty ? 'perawat' : widget.draftRecord!.namaPerawat}. Lengkapi bagian berwarna kuning; tanda vital berwarna hijau berasal dari perawat.'
-                : 'Isi riwayat pasien/keluarga dan tanda vital. Bagian SOAP lainnya akan dilengkapi dokter.',
+            message,
             style: const TextStyle(
               fontSize: 13,
               color: Color(0xFF475569),
@@ -1132,6 +1163,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     TextEditingController controller,
     String label, {
     bool readOnly = false,
+    bool isDoctorField = false,
   }) {
     return SizedBox(
       width: 180,
@@ -1142,7 +1174,11 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
           border: const OutlineInputBorder(),
           isDense: true,
           filled: true,
-          fillColor: const Color(0xFFF0FDFA),
+          fillColor: readOnly
+              ? const Color(0xFFF0FDFA)
+              : isDoctorField
+              ? const Color(0xFFFFFBEB)
+              : const Color(0xFFF0FDFA),
         ),
         readOnly: readOnly,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
