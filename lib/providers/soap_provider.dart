@@ -34,11 +34,33 @@ class SoapProvider with ChangeNotifier {
     });
   }
 
-  Future<void> saveSoapRecord(MedicalRecordModel record) async {
+  Future<void> saveNurseAssessment(MedicalRecordModel record) async {
     try {
       _isLoading = true;
       notifyListeners();
-      await _medicalRecordService.saveMedicalRecord(record);
+      await _medicalRecordService.saveNurseAssessment(record);
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> completeDoctorAssessment({
+    required MedicalRecordModel record,
+    required String doctorUid,
+    required String doctorName,
+  }) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+      await _medicalRecordService.completeDoctorAssessment(
+        record: record,
+        doctorUid: doctorUid,
+        doctorName: doctorName,
+      );
       _isLoading = false;
       notifyListeners();
     } catch (e) {

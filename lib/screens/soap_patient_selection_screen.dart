@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../models/medical_record_model.dart';
 import '../models/patient_model.dart';
+import '../providers/auth_provider.dart';
+import '../services/medical_record_service.dart';
 import '../services/patient_service.dart';
 import 'soap_form_screen.dart';
 
@@ -17,6 +21,7 @@ class SoapPatientSelectionScreen extends StatefulWidget {
 class _SoapPatientSelectionScreenState
     extends State<SoapPatientSelectionScreen> {
   final PatientService _patientService = PatientService();
+  final MedicalRecordService _medicalRecordService = MedicalRecordService();
   final TextEditingController _searchController = TextEditingController();
   late Stream<List<PatientModel>> _patientsStream;
   String _query = '';
@@ -54,13 +59,16 @@ class _SoapPatientSelectionScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isDoctor =
+        context.watch<AuthProvider>().currentUser?.role.toLowerCase() ==
+        'dokter';
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Pilih Pasien untuk Pemeriksaan',
+          Text(
+            isDoctor ? 'Antrean SOAP untuk Dokter' : 'Pilih Pasien untuk Pemeriksaan',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -68,8 +76,10 @@ class _SoapPatientSelectionScreenState
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Cari pasien terlebih dahulu untuk membuka formulir SOAP dan riwayat klinisnya.',
+          Text(
+            isDoctor
+                ? 'Pilih pasien yang sudah diperiksa perawat untuk melengkapi SOAP.'
+                : 'Cari pasien terlebih dahulu untuk memulai pemeriksaan dan mengisi tanda vital.',
             style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 18),
@@ -77,7 +87,9 @@ class _SoapPatientSelectionScreenState
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: 'Cari nama, No. RM, NIK, telepon, atau alamat',
+              hintText: isDoctor
+                  ? 'Cari nama atau No. RM pasien di antrean'
+                  : 'Cari nama, No. RM, NIK, telepon, atau alamat',
               prefixIcon: const Icon(
                 Icons.search_rounded,
                 color: Color(0xFF0D9488),
@@ -106,7 +118,9 @@ class _SoapPatientSelectionScreenState
           ),
           const SizedBox(height: 16),
           Expanded(
-            child: StreamBuilder<List<PatientModel>>(
+            child: isDoctor
+                ? _buildDoctorQueue()
+                : StreamBuilder<List<PatientModel>>(
               stream: _patientsStream,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
@@ -152,6 +166,128 @@ class _SoapPatientSelectionScreenState
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDoctorQueue() {
+    return StreamBuilder<List<MedicalRecordModel>>(
+      stream: _medicalRecordService.getPendingDoctorAssessments(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return _messageState(
+            icon: Icons.cloud_off_rounded,
+            message: 'Antrean pemeriksaan gagal dimuat: ${snapshot.error}',
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(
+            child: CircularProgressIndicator(color: Color(0xFF0D9488)),
+          );
+        }
+        final records = snapshot.data!
+            .where(
+              (record) =>
+                  record.namaPasien.toLowerCase().contains(
+                    _query.toLowerCase(),
+                  ) ||
+                  record.noRm.toLowerCase().contains(_query.toLowerCase()),
+            )
+            .toList();
+        if (records.isEmpty) {
+          return _messageState(
+            icon: _query.isEmpty
+                ? Icons.assignment_turned_in_outlined
+                : Icons.search_off_rounded,
+            message: _query.isEmpty
+                ? 'Belum ada pemeriksaan perawat yang menunggu dokter.'
+                : 'Tidak ada pasien antrean yang cocok dengan pencarian.',
+          );
+        }
+        return ListView.separated(
+          itemCount: records.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 10),
+          itemBuilder: (context, index) => _buildPendingRecordCard(
+            context,
+            records[index],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPendingRecordCard(
+    BuildContext context,
+    MedicalRecordModel record,
+  ) {
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: const Color(0xFFFFFBEB),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Color(0xFFFCD34D)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              backgroundColor: Color(0xFFFEF3C7),
+              child: Icon(
+                Icons.pending_actions_rounded,
+                color: Color(0xFFB45309),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    record.namaPasien,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'No. RM ${record.noRm} • Diperiksa perawat: '
+                    '${record.namaPerawat.isEmpty ? 'Tidak diketahui' : record.namaPerawat}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (context) => SoapFormScreen(
+                      patientId: record.patientId,
+                      patientName: record.namaPasien,
+                      noRm: record.noRm,
+                      riwayatAlergi: record.riwayatAlergi,
+                      draftRecord: record,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.edit_note_rounded, size: 18),
+              label: const Text('Lengkapi SOAP'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFB45309),
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

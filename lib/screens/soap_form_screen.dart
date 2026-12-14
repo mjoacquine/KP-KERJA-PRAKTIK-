@@ -15,6 +15,7 @@ class SoapFormScreen extends StatefulWidget {
   final String noRm;
   final String riwayatAlergi;
   final String riwayatPenyakit;
+  final MedicalRecordModel? draftRecord;
   final VoidCallback? onOpenPatients;
 
   const SoapFormScreen({
@@ -24,6 +25,7 @@ class SoapFormScreen extends StatefulWidget {
     required this.noRm,
     required this.riwayatAlergi,
     this.riwayatPenyakit = '',
+    this.draftRecord,
     this.onOpenPatients,
   }) : super(key: key);
 
@@ -78,6 +80,43 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
     _tanggalMulaiSakitController = TextEditingController(text: today);
     _tanggalSelesaiSakitController = TextEditingController(text: today);
+    final draft = widget.draftRecord;
+    if (draft != null) {
+      _subjectiveController.text = draft.subjective;
+      _objectiveController.text = draft.objective;
+      _assessmentController.text = draft.assessment;
+      _kodeIcd10Controller.text = draft.kodeIcd10;
+      _planController.text = draft.plan;
+      _riwayatPenyakitController.text = draft.riwayatPenyakit;
+      _riwayatKeluargaController.text = draft.riwayatPenyakitKeluarga;
+      _tekananDarahController.text = draft.tekananDarah;
+      _suhuController.text = draft.suhu;
+      _beratBadanController.text = draft.beratBadan;
+      _tinggiBadanController.text = draft.tinggiBadan;
+      _denyutNadiController.text = draft.denyutNadi;
+      _frekuensiNapasController.text = draft.frekuensiNapas;
+      _pemeriksaanFisikController.text = draft.pemeriksaanFisik;
+      _tindakanMedisController.text = draft.tindakanMedis;
+      _pemeriksaanPenunjangController.text = draft.pemeriksaanPenunjang;
+      _edukasiController.text = draft.edukasi;
+      _kepatuhanTerapiController.text = draft.kepatuhanTerapi;
+      _needsReferral = draft.needsReferral;
+      _needsSickLeave = draft.suratSakitDiperlukan;
+      _jumlahHariSakitController.text = draft.jumlahHariSakit?.toString() ?? '';
+      _tanggalMulaiSakitController.text = draft.tanggalMulaiSakit;
+      _tanggalSelesaiSakitController.text = draft.tanggalSelesaiSakit;
+      for (final obat in draft.resepObat) {
+        _resepList.add({
+          'namaObat': TextEditingController(
+            text: obat['namaObat']?.toString() ?? '',
+          ),
+          'jumlah': TextEditingController(text: obat['jumlah']?.toString() ?? ''),
+          'aturanPakai': TextEditingController(
+            text: obat['aturanPakai']?.toString() ?? '',
+          ),
+        });
+      }
+    }
     if (widget.patientId.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Provider.of<SoapProvider>(
@@ -152,79 +191,67 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
       return;
     }
 
+    final authUser = Provider.of<AuthProvider>(
+      context,
+      listen: false,
+    ).currentUser;
+    if (authUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Akun petugas tidak ditemukan. Silakan masuk kembali.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    final isDoctor = authUser.role.toLowerCase() == 'dokter';
+    if (isDoctor != (widget.draftRecord != null)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isDoctor
+                ? 'Dokter hanya dapat melengkapi pemeriksaan dari antrean.'
+                : 'Hanya dokter yang dapat melengkapi draf pemeriksaan.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     if (_formKey.currentState!.validate()) {
       ConfirmDialog.show(
         context: context,
-        title: 'Konfirmasi Simpan Rekam Medis',
+        title: isDoctor
+            ? 'Konfirmasi Penyelesaian SOAP'
+            : 'Simpan Pemeriksaan Perawat',
         message:
-            'Apakah Anda yakin data SOAP dan resep obat untuk pasien ${widget.patientName} sudah benar?',
-        confirmText: 'Simpan Rekam Medis',
+            isDoctor
+                ? 'Selesaikan SOAP untuk pasien ${widget.patientName}?'
+                : 'Simpan tanda vital dan riwayat pasien ${widget.patientName} untuk diteruskan ke dokter?',
+        confirmText: isDoctor ? 'Selesaikan SOAP' : 'Kirim ke Dokter',
         onConfirm: () async {
           try {
-            final authProvider = Provider.of<AuthProvider>(
-              context,
-              listen: false,
-            );
             final soapProvider = Provider.of<SoapProvider>(
               context,
               listen: false,
             );
+            final newRecord = isDoctor
+                ? _buildDoctorRecord(authUser.uid, authUser.namaLengkap)
+                : _buildNurseRecord(authUser.uid, authUser.namaLengkap);
 
-            // Kumpulkan data resep obat
-            List<Map<String, dynamic>> resepData = _resepList.map((item) {
-              return {
-                'namaObat': item['namaObat']!.text.trim(),
-                'jumlah': item['jumlah']!.text.trim(),
-                'aturanPakai': item['aturanPakai']!.text.trim(),
-              };
-            }).toList();
-
-            MedicalRecordModel newRecord = MedicalRecordModel(
-              id: '',
-              patientId: widget.patientId,
-              noRm: widget.noRm,
-              tanggalKunjungan: DateTime.now().toIso8601String(),
-              dokterUid: authProvider.currentUser?.uid ?? '',
-              namaPasien: widget.patientName,
-              needsReferral: _needsReferral,
-              namaDokter: authProvider.currentUser?.namaLengkap ?? '',
-              subjective: _subjectiveController.text.trim(),
-              objective: _objectiveController.text.trim(),
-              assessment: _assessmentController.text.trim(),
-              kodeIcd10: _kodeIcd10Controller.text.trim(),
-              plan: _planController.text.trim(),
-              resepObat: resepData,
-              riwayatPenyakit: _riwayatPenyakitController.text.trim(),
-              riwayatPenyakitKeluarga: _riwayatKeluargaController.text.trim(),
-              tekananDarah: _tekananDarahController.text.trim(),
-              suhu: _suhuController.text.trim(),
-              beratBadan: _beratBadanController.text.trim(),
-              tinggiBadan: _tinggiBadanController.text.trim(),
-              denyutNadi: _denyutNadiController.text.trim(),
-              frekuensiNapas: _frekuensiNapasController.text.trim(),
-              pemeriksaanFisik: _pemeriksaanFisikController.text.trim(),
-              tindakanMedis: _tindakanMedisController.text.trim(),
-              pemeriksaanPenunjang: _pemeriksaanPenunjangController.text.trim(),
-              edukasi: _edukasiController.text.trim(),
-              kepatuhanTerapi: _kepatuhanTerapiController.text.trim(),
-              suratSakitDiperlukan: _needsSickLeave,
-              jumlahHariSakit: _needsSickLeave
-                  ? int.parse(_jumlahHariSakitController.text.trim())
-                  : null,
-              tanggalMulaiSakit: _needsSickLeave
-                  ? _tanggalMulaiSakitController.text.trim()
-                  : '',
-              tanggalSelesaiSakit: _needsSickLeave
-                  ? _tanggalSelesaiSakitController.text.trim()
-                  : '',
-              isCorrected: false,
-              catatanKoreksi: '',
-            );
-
-            await soapProvider.saveSoapRecord(newRecord);
+            if (isDoctor) {
+              await soapProvider.completeDoctorAssessment(
+                record: newRecord,
+                doctorUid: authUser.uid,
+                doctorName: authUser.namaLengkap,
+              );
+            } else {
+              await soapProvider.saveNurseAssessment(newRecord);
+            }
 
             String? sickLeavePrintError;
-            if (newRecord.suratSakitDiperlukan) {
+            if (isDoctor && newRecord.suratSakitDiperlukan) {
               try {
                 await PdfPrintService().printSickLeaveLetter(
                   namaPasien: widget.patientName,
@@ -243,7 +270,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                 SnackBar(
                   content: Text(
                     sickLeavePrintError == null
-                        ? 'Pemeriksaan SOAP berhasil disimpan!'
+                        ? isDoctor
+                            ? 'SOAP selesai disimpan!'
+                            : 'Pemeriksaan perawat terkirim ke antrean dokter.'
                         : 'SOAP tersimpan, tetapi surat sakit gagal dicetak: '
                               '$sickLeavePrintError',
                   ),
@@ -268,9 +297,98 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     }
   }
 
+  MedicalRecordModel _buildNurseRecord(String uid, String name) {
+    return MedicalRecordModel(
+      id: '',
+      patientId: widget.patientId,
+      noRm: widget.noRm,
+      tanggalKunjungan: DateTime.now().toIso8601String(),
+      dokterUid: '',
+      namaPasien: widget.patientName,
+      namaPerawat: name,
+      perawatUid: uid,
+      riwayatAlergi: widget.riwayatAlergi,
+      statusSoap: 'menunggu_dokter',
+      subjective: '',
+      objective: '',
+      assessment: '',
+      plan: '',
+      resepObat: const [],
+      riwayatPenyakit: _riwayatPenyakitController.text.trim(),
+      riwayatPenyakitKeluarga: _riwayatKeluargaController.text.trim(),
+      tekananDarah: _tekananDarahController.text.trim(),
+      suhu: _suhuController.text.trim(),
+      beratBadan: _beratBadanController.text.trim(),
+      tinggiBadan: _tinggiBadanController.text.trim(),
+      denyutNadi: _denyutNadiController.text.trim(),
+      frekuensiNapas: _frekuensiNapasController.text.trim(),
+    );
+  }
+
+  MedicalRecordModel _buildDoctorRecord(String uid, String name) {
+    final draft = widget.draftRecord!;
+    final resepData = _resepList.map((item) {
+      return {
+        'namaObat': item['namaObat']!.text.trim(),
+        'jumlah': item['jumlah']!.text.trim(),
+        'aturanPakai': item['aturanPakai']!.text.trim(),
+      };
+    }).toList();
+    return MedicalRecordModel(
+      id: draft.id,
+      patientId: draft.patientId,
+      noRm: draft.noRm,
+      tanggalKunjungan: draft.tanggalKunjungan,
+      dokterUid: uid,
+      namaDokter: name,
+      namaPasien: draft.namaPasien,
+      namaPerawat: draft.namaPerawat,
+      perawatUid: draft.perawatUid,
+      riwayatAlergi: draft.riwayatAlergi,
+      needsReferral: _needsReferral,
+      statusKunjungan: draft.statusKunjungan,
+      statusSoap: 'selesai',
+      subjective: _subjectiveController.text.trim(),
+      objective: _objectiveController.text.trim(),
+      assessment: _assessmentController.text.trim(),
+      kodeIcd10: _kodeIcd10Controller.text.trim(),
+      plan: _planController.text.trim(),
+      resepObat: resepData,
+      riwayatPenyakit: _riwayatPenyakitController.text.trim(),
+      riwayatPenyakitKeluarga: _riwayatKeluargaController.text.trim(),
+      tekananDarah: draft.tekananDarah,
+      suhu: draft.suhu,
+      beratBadan: draft.beratBadan,
+      tinggiBadan: draft.tinggiBadan,
+      denyutNadi: draft.denyutNadi,
+      frekuensiNapas: draft.frekuensiNapas,
+      pemeriksaanFisik: _pemeriksaanFisikController.text.trim(),
+      tindakanMedis: _tindakanMedisController.text.trim(),
+      pemeriksaanPenunjang: _pemeriksaanPenunjangController.text.trim(),
+      edukasi: _edukasiController.text.trim(),
+      kepatuhanTerapi: _kepatuhanTerapiController.text.trim(),
+      suratSakitDiperlukan: _needsSickLeave,
+      jumlahHariSakit: _needsSickLeave
+          ? int.parse(_jumlahHariSakitController.text.trim())
+          : null,
+      tanggalMulaiSakit: _needsSickLeave
+          ? _tanggalMulaiSakitController.text.trim()
+          : '',
+      tanggalSelesaiSakit: _needsSickLeave
+          ? _tanggalSelesaiSakitController.text.trim()
+          : '',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final soapProvider = Provider.of<SoapProvider>(context);
+    final isDoctor =
+        Provider.of<AuthProvider>(context).currentUser?.role.toLowerCase() ==
+        'dokter';
+    final patientHistory = soapProvider.patientHistory
+        .where((record) => record.id != widget.draftRecord?.id)
+        .toList();
 
     if (widget.patientId.isEmpty) {
       return Scaffold(
@@ -324,7 +442,8 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Pemeriksaan Klinis: ${widget.patientName} (${widget.noRm})',
+          '${isDoctor ? 'Lengkapi SOAP' : 'Pemeriksaan Perawat'}: '
+          '${widget.patientName} (${widget.noRm})',
         ),
         backgroundColor: const Color(0xFF0D9488),
         foregroundColor: Colors.white,
@@ -337,10 +456,20 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
             child: Container(
               padding: const EdgeInsets.all(24),
               color: Colors.white,
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  children: [
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  inputDecorationTheme: InputDecorationTheme(
+                    filled: isDoctor,
+                    fillColor: const Color(0xFFFFFBEB),
+                  ),
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: ListView(
+                    children: [
+                    _buildWorkflowBanner(isDoctor),
+                    if (!isDoctor) ..._buildNurseFields(soapProvider)
+                    else ...[
                     const Text(
                       'Formulasi Pemeriksaan Klinis (SOAP)',
                       style: TextStyle(
@@ -420,8 +549,10 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         TextFormField(
                           controller: _riwayatPenyakitController,
                           decoration: const InputDecoration(
-                            labelText: 'Riwayat penyakit pasien',
+                            labelText: 'Riwayat penyakit pasien (termasuk bawaan)',
                             border: OutlineInputBorder(),
+                            filled: true,
+                            fillColor: Color(0xFFFFFBEB),
                           ),
                           maxLines: 2,
                         ),
@@ -429,8 +560,10 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         TextFormField(
                           controller: _riwayatKeluargaController,
                           decoration: const InputDecoration(
-                            labelText: 'Riwayat penyakit keluarga',
+                            labelText: 'Riwayat penyakit keluarga (termasuk bawaan)',
                             border: OutlineInputBorder(),
+                            filled: true,
+                            fillColor: Color(0xFFFFFBEB),
                           ),
                           maxLines: 2,
                         ),
@@ -442,23 +575,32 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                             _buildVitalField(
                               _tekananDarahController,
                               'Tekanan darah (mmHg)',
+                              readOnly: true,
                             ),
-                            _buildVitalField(_suhuController, 'Suhu (°C)'),
+                            _buildVitalField(
+                              _suhuController,
+                              'Suhu (°C)',
+                              readOnly: true,
+                            ),
                             _buildVitalField(
                               _beratBadanController,
                               'Berat badan (kg)',
+                              readOnly: true,
                             ),
                             _buildVitalField(
                               _tinggiBadanController,
                               'Tinggi badan (cm)',
+                              readOnly: true,
                             ),
                             _buildVitalField(
                               _denyutNadiController,
                               'Nadi (x/menit)',
+                              readOnly: true,
                             ),
                             _buildVitalField(
                               _frekuensiNapasController,
                               'Napas (x/menit)',
+                              readOnly: true,
                             ),
                           ],
                         ),
@@ -687,7 +829,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                           color: Colors.white,
                         ),
                         label: const Text(
-                          'SIMPAN REKAM MEDIS & SELESAI',
+                          'LENGKAPI SOAP & SELESAI',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -702,7 +844,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         ),
                       ),
                     ),
+                    ],
                   ],
+                  ),
                 ),
               ),
             ),
@@ -751,7 +895,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                               style: const TextStyle(color: Colors.redAccent),
                             ),
                           )
-                        : soapProvider.patientHistory.isEmpty
+                        : patientHistory.isEmpty
                         ? const Center(
                             child: Text(
                               'Belum ada riwayat kunjungan terdahulu.',
@@ -762,10 +906,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                             ),
                           )
                         : ListView.builder(
-                            itemCount: soapProvider.patientHistory.length,
+                            itemCount: patientHistory.length,
                             itemBuilder: (context, index) {
-                              MedicalRecordModel record =
-                                  soapProvider.patientHistory[index];
+                              MedicalRecordModel record = patientHistory[index];
                               String formattedDate = record.tanggalKunjungan;
                               try {
                                 DateTime dt = DateTime.parse(
@@ -860,7 +1003,122 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     );
   }
 
-  Widget _buildVitalField(TextEditingController controller, String label) {
+  Widget _buildWorkflowBanner(bool isDoctor) {
+    final isDraft = widget.draftRecord != null;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDoctor ? const Color(0xFFFFF7ED) : const Color(0xFFF0FDFA),
+        border: Border.all(
+          color: isDoctor ? const Color(0xFFFCD34D) : const Color(0xFF99F6E4),
+        ),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isDoctor ? 'TAHAP DOKTER' : 'TAHAP PERAWAT',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: isDoctor
+                  ? const Color(0xFFB45309)
+                  : const Color(0xFF0F766E),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            isDoctor && isDraft
+                ? 'Pasien ini sudah diperiksa oleh ${widget.draftRecord!.namaPerawat.isEmpty ? 'perawat' : widget.draftRecord!.namaPerawat}. Lengkapi bagian berwarna kuning; tanda vital berwarna hijau berasal dari perawat.'
+                : 'Isi riwayat pasien/keluarga dan tanda vital. Bagian SOAP lainnya akan dilengkapi dokter.',
+            style: const TextStyle(
+              fontSize: 13,
+              color: Color(0xFF475569),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildNurseFields(SoapProvider soapProvider) {
+    return [
+      const Text(
+        'Data yang diisi perawat',
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF1E293B),
+        ),
+      ),
+      const SizedBox(height: 12),
+      TextFormField(
+        controller: _riwayatPenyakitController,
+        decoration: const InputDecoration(
+          labelText: 'Riwayat penyakit pasien (termasuk bawaan)',
+          border: OutlineInputBorder(),
+          filled: true,
+          fillColor: Color(0xFFF0FDFA),
+        ),
+        maxLines: 2,
+      ),
+      const SizedBox(height: 12),
+      TextFormField(
+        controller: _riwayatKeluargaController,
+        decoration: const InputDecoration(
+          labelText: 'Riwayat penyakit keluarga (termasuk bawaan)',
+          border: OutlineInputBorder(),
+          filled: true,
+          fillColor: Color(0xFFF0FDFA),
+        ),
+        maxLines: 2,
+      ),
+      const SizedBox(height: 12),
+      const Text(
+        'Tanda vital',
+        style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _buildVitalField(_tekananDarahController, 'Tekanan darah (mmHg)'),
+          _buildVitalField(_suhuController, 'Suhu (°C)'),
+          _buildVitalField(_beratBadanController, 'Berat badan (kg)'),
+          _buildVitalField(_tinggiBadanController, 'Tinggi badan (cm)'),
+          _buildVitalField(_denyutNadiController, 'Nadi (x/menit)'),
+          _buildVitalField(_frekuensiNapasController, 'Napas (x/menit)'),
+        ],
+      ),
+      const SizedBox(height: 24),
+      SizedBox(
+        height: 50,
+        child: ElevatedButton.icon(
+          onPressed: soapProvider.isLoading ? null : _submitSoap,
+          icon: const Icon(Icons.send_rounded, color: Colors.white),
+          label: const Text(
+            'KIRIM PEMERIKSAAN KE DOKTER',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF0D9488),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildVitalField(
+    TextEditingController controller,
+    String label, {
+    bool readOnly = false,
+  }) {
     return SizedBox(
       width: 180,
       child: TextFormField(
@@ -869,7 +1127,10 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
           labelText: label,
           border: const OutlineInputBorder(),
           isDense: true,
+          filled: true,
+          fillColor: const Color(0xFFF0FDFA),
         ),
+        readOnly: readOnly,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
       ),
     );

@@ -7,6 +7,10 @@ class MedicalRecordModel {
   final String namaPasien;
   final bool needsReferral;
   final String statusKunjungan;
+  final String statusSoap;
+  final String perawatUid;
+  final String namaPerawat;
+  final String riwayatAlergi;
 
   // SOAP Fields
   final String subjective;
@@ -48,6 +52,10 @@ class MedicalRecordModel {
     this.namaPasien = '',
     this.needsReferral = false,
     this.statusKunjungan = '',
+    this.statusSoap = 'selesai',
+    this.perawatUid = '',
+    this.namaPerawat = '',
+    this.riwayatAlergi = '',
     required this.subjective,
     required this.objective,
     required this.assessment,
@@ -86,6 +94,10 @@ class MedicalRecordModel {
       namaPasien: map['namaPasien'] ?? '',
       needsReferral: map['needsReferral'] ?? false,
       statusKunjungan: map['statusKunjungan'] ?? 'Tidak diketahui',
+      statusSoap: map['statusSoap'] ?? 'selesai',
+      perawatUid: map['perawatUid'] ?? '',
+      namaPerawat: map['namaPerawat'] ?? '',
+      riwayatAlergi: map['riwayatAlergi'] ?? '',
       subjective: map['subjective'] ?? '',
       objective: map['objective'] ?? '',
       assessment: map['assessment'] ?? '',
@@ -128,6 +140,10 @@ class MedicalRecordModel {
       'namaPasien': namaPasien,
       'needsReferral': needsReferral,
       'statusKunjungan': statusKunjungan,
+      'statusSoap': statusSoap,
+      'perawatUid': perawatUid,
+      'namaPerawat': namaPerawat,
+      'riwayatAlergi': riwayatAlergi,
       'subjective': subjective,
       'objective': objective,
       'assessment': assessment,
