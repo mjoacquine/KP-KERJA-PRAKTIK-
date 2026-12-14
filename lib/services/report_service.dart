@@ -32,6 +32,8 @@ class ReportService {
 
       for (final document in recordsSnapshot.docs) {
         final data = document.data();
+        if (_text(data['statusSoap']) == 'menunggu_dokter') continue;
+
         final visitDate = _parseDate(data['tanggalKunjungan']);
         if (visitDate != null &&
             visitDate.year == today.year &&

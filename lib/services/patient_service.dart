@@ -92,7 +92,7 @@ class PatientService {
     final formattedQuery = query.toLowerCase().trim();
     if (formattedQuery.isEmpty) return patients;
     return patients.where((patient) {
-      final directMatch = [
+      final searchableValues = [
         patient.namaLengkap,
         patient.noRm,
         patient.nik,
@@ -100,8 +100,22 @@ class PatientService {
         patient.namaKontakKeluarga,
         patient.noTeleponKeluarga,
         patient.alamat,
-      ].any((value) => value.toLowerCase().contains(formattedQuery));
+      ];
+      final directMatch = searchableValues.any(
+        (value) => value.toLowerCase().contains(formattedQuery),
+      );
+      final queryTerms = formattedQuery
+          .split(RegExp(r'[^a-z0-9]+'))
+          .where((term) => term.isNotEmpty)
+          .toList();
+      final termsMatchAcrossFields = queryTerms.isNotEmpty &&
+          queryTerms.every(
+            (term) => searchableValues.any(
+              (value) => value.toLowerCase().contains(term),
+            ),
+          );
       return directMatch ||
+          termsMatchAcrossFields ||
           _matchesWordsWithTypo(patient.namaLengkap, formattedQuery) ||
           _matchesWordsWithTypo(patient.alamat, formattedQuery);
     }).toList();

@@ -327,13 +327,20 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
 
   MedicalRecordModel _buildDoctorRecord(String uid, String name) {
     final draft = widget.draftRecord!;
-    final resepData = _resepList.map((item) {
-      return {
-        'namaObat': item['namaObat']!.text.trim(),
-        'jumlah': item['jumlah']!.text.trim(),
-        'aturanPakai': item['aturanPakai']!.text.trim(),
-      };
-    }).toList();
+    final resepData = _resepList
+        .map((item) {
+          return {
+            'namaObat': item['namaObat']!.text.trim(),
+            'jumlah': item['jumlah']!.text.trim(),
+            'aturanPakai': item['aturanPakai']!.text.trim(),
+          };
+        })
+        .where(
+          (obat) => obat.values.any(
+            (value) => value.toString().trim().isNotEmpty,
+          ),
+        )
+        .toList();
     return MedicalRecordModel(
       id: draft.id,
       patientId: draft.patientId,
@@ -742,7 +749,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Resep Obat (E-Prescription)',
+                          'Resep obat',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -758,6 +765,13 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const Text(
+                      'Resep tersimpan otomatis di rekam medis saat SOAP diselesaikan.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     ..._resepList.asMap().entries.map((entry) {

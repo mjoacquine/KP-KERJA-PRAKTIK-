@@ -96,7 +96,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Rekap otomatis dari data pemeriksaan SOAP dan surat rujukan.',
+                      'Ringkasan kunjungan dan rujukan yang tersimpan di sistem.',
                       style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                     ),
                   ],
@@ -120,7 +120,7 @@ class _ReportScreenState extends State<ReportScreen> {
               ElevatedButton.icon(
                 onPressed: provider.isLoading ? null : _exportReport,
                 icon: const Icon(Icons.table_chart_rounded, size: 18),
-                label: const Text('Ekspor Excel'),
+                label: const Text('Unduh Excel'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0D9488),
                   foregroundColor: Colors.white,
@@ -153,7 +153,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     ),
                   )
                 : summary == null
-                ? const Center(child: Text('Belum ada data laporan.'))
+                ? const Center(child: Text('Belum ada kunjungan pada periode ini.'))
                 : ListView(
                     children: [
                       Wrap(

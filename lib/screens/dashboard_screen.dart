@@ -127,7 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Expanded(
             child: Column(
               children: [
-                // Header Atas (Tanggal, Tombol Demo Expo, Profil Akun)
+                // Header atas menampilkan tanggal dan akun aktif.
                 const TopHeaderBar(),
 
                 // Area Konten Dinamis Berdasarkan Menu yang Dipilih

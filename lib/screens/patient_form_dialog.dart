@@ -141,7 +141,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title: Text(
-        isEdit ? 'Edit Data Pasien' : 'Pendaftaran Pasien Baru',
+        isEdit ? 'Perbarui data pasien' : 'Tambah pasien',
         style: const TextStyle(
           fontWeight: FontWeight.bold,
           color: Color(0xFF1E293B),
@@ -162,8 +162,8 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                       child: TextFormField(
                         controller: _noRmController,
                         decoration: InputDecoration(
-                          labelText: 'No. Rekam Medis (Otomatis)',
-                          hintText: isEdit ? null : 'Dibuat saat data disimpan',
+                          labelText: 'Nomor rekam medis',
+                          hintText: isEdit ? null : 'Terisi otomatis setelah disimpan',
                           border: const OutlineInputBorder(),
                         ),
                         readOnly: true,
@@ -174,7 +174,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                       child: TextFormField(
                         controller: _nikController,
                         decoration: const InputDecoration(
-                          labelText: 'NIK KTP',
+                          labelText: 'NIK',
                           border: OutlineInputBorder(),
                         ),
                         validator: (val) => val == null || val.trim().isEmpty
@@ -240,7 +240,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                       child: TextFormField(
                         controller: _tanggalLahirController,
                         decoration: const InputDecoration(
-                          labelText: 'Tanggal Lahir (YYYY-MM-DD)',
+                          labelText: 'Tanggal lahir (YYYY-MM-DD)',
                           border: OutlineInputBorder(),
                         ),
                         validator: (value) {
@@ -248,7 +248,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                             value?.trim() ?? '',
                           );
                           if (birthDate == null) {
-                            return 'Tanggal lahir wajib diisi dengan format YYYY-MM-DD.';
+                            return 'Masukkan tanggal lahir dengan format YYYY-MM-DD.';
                           }
                           if (birthDate.isAfter(DateTime.now())) {
                             return 'Tanggal lahir tidak boleh di masa depan.';
@@ -301,7 +301,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                 TextFormField(
                   controller: _alamatController,
                   decoration: const InputDecoration(
-                    labelText: 'Alamat Domisili',
+                    labelText: 'Alamat tempat tinggal',
                     border: OutlineInputBorder(),
                   ),
                   maxLines: 2,
@@ -312,7 +312,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
                 TextFormField(
                   controller: _riwayatAlergiController,
                   decoration: const InputDecoration(
-                    labelText: 'Riwayat Alergi (Contoh: Alergi Amoxicillin / Tidak ada)',
+                    labelText: 'Alergi obat atau makanan',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -345,7 +345,7 @@ class _PatientFormDialogState extends State<PatientFormDialog> {
             foregroundColor: Colors.white,
           ),
           onPressed: _saveForm,
-          child: const Text('Simpan Data'),
+          child: const Text('Simpan'),
         ),
       ],
     );

@@ -15,6 +15,7 @@ class PatientListScreen extends StatefulWidget {
 
 class _PatientListScreenState extends State<PatientListScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _horizontalTableController = ScrollController();
 
   @override
   void initState() {
@@ -31,6 +32,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _horizontalTableController.dispose();
     super.dispose();
   }
 
@@ -51,7 +53,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Manajemen Data Pasien',
+                    'Data Pasien',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -60,7 +62,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                   ),
                   SizedBox(height: 4),
                   Text(
-                    'Kelola identitas pasien, nomor rekam medis, dan riwayat alergi.',
+                    'Cari pasien, perbarui data, atau lihat riwayat kunjungan.',
                     style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                   ),
                 ],
@@ -74,7 +76,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                   );
                 },
                 icon: const Icon(Icons.person_add_rounded, size: 18),
-                label: const Text('Tambah Pasien Baru'),
+                label: const Text('Tambah pasien'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0D9488),
                   foregroundColor: Colors.white,
@@ -105,10 +107,27 @@ class _PatientListScreenState extends State<PatientListScreen> {
                 // Panggil fungsi pencarian dari provider
                 patientProvider.searchPatients(value);
               },
-              decoration: const InputDecoration(
-                hintText: 'Cari nama, No. RM, NIK, telepon, atau alamat (toleran typo)...',
-                hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                icon: Icon(Icons.search_rounded, color: Color(0xFF0D9488)),
+              decoration: InputDecoration(
+                hintText:
+                    'Cari nama, No. RM, NIK, telepon, kontak keluarga, atau alamat',
+                hintStyle: const TextStyle(
+                  color: Color(0xFF94A3B8),
+                  fontSize: 14,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: Color(0xFF0D9488),
+                ),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Hapus pencarian',
+                        onPressed: () {
+                          _searchController.clear();
+                          patientProvider.searchPatients('');
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      ),
                 border: InputBorder.none,
               ),
             ),
@@ -138,10 +157,12 @@ class _PatientListScreenState extends State<PatientListScreen> {
                       ),
                     )
                   : patientProvider.patients.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        'Belum ada data pasien atau pasien tidak ditemukan.',
-                        style: TextStyle(
+                        _searchController.text.trim().isEmpty
+                            ? 'Belum ada data pasien.'
+                            : 'Pasien tidak ditemukan. Coba kata kunci lain.',
+                        style: const TextStyle(
                           color: Color(0xFF64748B),
                           fontSize: 14,
                         ),
@@ -149,11 +170,35 @@ class _PatientListScreenState extends State<PatientListScreen> {
                     )
                   : ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.vertical,
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: DataTable(
+                      child: Column(
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                'Geser ke kanan atau kiri untuk melihat semua kolom',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF64748B),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Scrollbar(
+                              controller: _horizontalTableController,
+                              thumbVisibility: true,
+                              interactive: true,
+                              notificationPredicate: (notification) =>
+                                  notification.metrics.axis ==
+                                  Axis.horizontal,
+                              child: SingleChildScrollView(
+                                controller: _horizontalTableController,
+                                scrollDirection: Axis.horizontal,
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.vertical,
+                                  child: DataTable(
                             headingRowColor: MaterialStateProperty.all(
                               const Color(0xFFF1F5F9),
                             ),
@@ -184,7 +229,7 @@ class _PatientListScreenState extends State<PatientListScreen> {
                               ),
                               DataColumn(
                                 label: Text(
-                                  'J.K.',
+                                  'Jenis Kelamin',
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                               ),

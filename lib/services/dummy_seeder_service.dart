@@ -100,7 +100,7 @@ class DummySeederService {
         }
       }
 
-      print('Berhasil menyuntikkan data dummy demo expo ke Firestore!');
+      print('Data contoh berhasil ditambahkan ke Firestore.');
     } catch (e) {
       throw Exception('Gagal melakukan seeding data dummy: $e');
     }

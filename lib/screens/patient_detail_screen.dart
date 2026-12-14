@@ -36,7 +36,7 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Rekam Medis: ${widget.patient.namaLengkap}'),
+        title: Text('Riwayat pasien: ${widget.patient.namaLengkap}'),
         backgroundColor: const Color(0xFF0D9488),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -253,12 +253,20 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                                       ),
                                     ],
                                   ),
-                                  Text(
-                                    'Pemeriksa: ${record.namaDokter}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Color(0xFF64748B),
-                                      fontWeight: FontWeight.w500,
+                                  Flexible(
+                                    child: Text(
+                                      record.statusSoap == 'menunggu_dokter'
+                                          ? 'Menunggu dokter • Perawat: '
+                                                '${record.namaPerawat.isEmpty ? '-' : record.namaPerawat}'
+                                          : 'Dokter: ${record.namaDokter.isEmpty ? '-' : record.namaDokter}',
+                                      textAlign: TextAlign.right,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF64748B),
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                   ),
                                 ],

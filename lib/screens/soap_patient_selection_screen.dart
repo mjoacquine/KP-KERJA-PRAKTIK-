@@ -68,7 +68,7 @@ class _SoapPatientSelectionScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isDoctor ? 'Antrean SOAP untuk Dokter' : 'Pilih Pasien untuk Pemeriksaan',
+            isDoctor ? 'Antrean pemeriksaan dokter' : 'Pilih pasien',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -78,8 +78,8 @@ class _SoapPatientSelectionScreenState
           const SizedBox(height: 4),
           Text(
             isDoctor
-                ? 'Pilih pasien yang sudah diperiksa perawat untuk melengkapi SOAP.'
-                : 'Cari pasien terlebih dahulu untuk memulai pemeriksaan dan mengisi tanda vital.',
+                ? 'Pilih pasien di antrean untuk melengkapi catatan pemeriksaan.'
+                : 'Pilih pasien untuk mulai mencatat riwayat dan tanda vital.',
             style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
           ),
           const SizedBox(height: 18),
@@ -89,7 +89,7 @@ class _SoapPatientSelectionScreenState
             decoration: InputDecoration(
               hintText: isDoctor
                   ? 'Cari nama atau No. RM pasien di antrean'
-                  : 'Cari nama, No. RM, NIK, telepon, atau alamat',
+                  : 'Cari nama, No. RM, NIK, telepon, kontak keluarga, atau alamat',
               prefixIcon: const Icon(
                 Icons.search_rounded,
                 color: Color(0xFF0D9488),
@@ -148,8 +148,8 @@ class _SoapPatientSelectionScreenState
                         ? Icons.person_add_alt_1_rounded
                         : Icons.search_off_rounded,
                     message: noPatients
-                        ? 'Belum ada data pasien. Tambahkan pasien di Manajemen Pasien sebelum memulai SOAP.'
-                        : 'Pasien tidak ditemukan. Periksa kembali kata pencarian.',
+                        ? 'Belum ada pasien terdaftar. Tambahkan pasien melalui menu Data Pasien untuk memulai pemeriksaan.'
+                        : 'Tidak ada pasien yang cocok. Coba kata kunci lain.',
                     actionLabel: noPatients ? 'Buka Manajemen Pasien' : null,
                     onAction: noPatients ? widget.onOpenPatients : null,
                   );
