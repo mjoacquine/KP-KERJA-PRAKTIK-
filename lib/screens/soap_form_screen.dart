@@ -225,10 +225,10 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
             : 'Simpan pemeriksaan perawat',
         message:
             isDoctor
-                ? widget.draftRecord == null
-                      ? 'Simpan hasil pemeriksaan dokter untuk ${widget.patientName}?'
-                      : 'Lengkapi SOAP untuk pasien ${widget.patientName}?'
-                : 'Simpan tanda vital dan riwayat pasien ${widget.patientName} untuk diteruskan ke dokter?',
+            ? widget.draftRecord == null
+                  ? 'Simpan hasil pemeriksaan dokter untuk ${widget.patientName}?'
+                  : 'Lengkapi SOAP untuk pasien ${widget.patientName}?'
+            : 'Simpan tanda vital dan riwayat pasien ${widget.patientName} untuk diteruskan ke dokter?',
         confirmText: isDoctor
             ? widget.draftRecord == null
                   ? 'Simpan pemeriksaan'
@@ -279,10 +279,10 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                   content: Text(
                     sickLeavePrintError == null
                         ? isDoctor
-                            ? widget.draftRecord == null
-                                  ? 'Pemeriksaan dokter berhasil disimpan.'
-                                  : 'SOAP selesai disimpan!'
-                            : 'Pemeriksaan perawat terkirim ke antrean dokter.'
+                              ? widget.draftRecord == null
+                                    ? 'Pemeriksaan dokter berhasil disimpan.'
+                                    : 'SOAP selesai disimpan!'
+                              : 'Pemeriksaan perawat terkirim ke antrean dokter.'
                         : 'SOAP tersimpan, tetapi surat sakit gagal dicetak: '
                               '$sickLeavePrintError',
                   ),
@@ -470,9 +470,26 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          '$pageTitle: '
-          '${widget.patientName} (${widget.noRm})',
+        title: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: pageTitle,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const TextSpan(text: ': '),
+              TextSpan(
+                text: widget.patientName,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const TextSpan(text: ' ('),
+              TextSpan(
+                text: widget.noRm,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const TextSpan(text: ')'),
+            ],
+          ),
         ),
         backgroundColor: const Color(0xFF0D9488),
         foregroundColor: Colors.white,
@@ -496,398 +513,398 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                   key: _formKey,
                   child: ListView(
                     children: [
-                    _buildWorkflowBanner(isDoctor),
+                      _buildWorkflowBanner(isDoctor),
                     if (!isDoctor) ..._buildNurseFields(soapProvider)
-                    else ...[
-                    const Text(
-                      'Formulasi Pemeriksaan Klinis (SOAP)',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E293B),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _subjectiveController,
-                      decoration: const InputDecoration(
-                        labelText: 'S - Subjective (Keluhan Utama & Anamnesis)',
-                        border: OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
-                      maxLines: 3,
-                      validator: (val) =>
-                          val!.isEmpty ? 'Subjective wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _objectiveController,
-                      decoration: const InputDecoration(
-                        labelText:
-                            'O - Objective (Pemeriksaan Fisik & Tanda Vital)',
-                        border: OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
-                      maxLines: 3,
-                      validator: (val) =>
-                          val!.isEmpty ? 'Objective wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _assessmentController,
-                      decoration: const InputDecoration(
-                        labelText: 'A - Assessment (Diagnosis resmi)',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (val) =>
-                          val!.isEmpty ? 'Assessment wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _kodeIcd10Controller,
-                      decoration: const InputDecoration(
-                        labelText: 'Kode ICD-10 (opsional)',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _planController,
-                      decoration: const InputDecoration(
-                        labelText:
-                            'P - Plan (Rencana Terapi, Tindakan & Edukasi)',
-                        border: OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
-                      maxLines: 2,
-                      validator: (val) =>
-                          val!.isEmpty ? 'Plan wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 24),
-                    ExpansionTile(
-                      initiallyExpanded: true,
-                      tilePadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Riwayat, tanda vital, dan catatan klinis',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                      children: [
-                        TextFormField(
-                          controller: _riwayatPenyakitController,
-                          decoration: const InputDecoration(
-                            labelText: 'Riwayat penyakit pasien (termasuk bawaan)',
-                            border: OutlineInputBorder(),
-                            filled: true,
-                            fillColor: Color(0xFFFFFBEB),
-                          ),
-                          maxLines: 2,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _riwayatKeluargaController,
-                          decoration: const InputDecoration(
-                            labelText: 'Riwayat penyakit keluarga (termasuk bawaan)',
-                            border: OutlineInputBorder(),
-                            filled: true,
-                            fillColor: Color(0xFFFFFBEB),
-                          ),
-                          maxLines: 2,
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            _buildVitalField(
-                              _tekananDarahController,
-                              'Tekanan darah (mmHg)',
-                              readOnly: widget.draftRecord != null,
-                              isDoctorField: isDoctor,
-                            ),
-                            _buildVitalField(
-                              _suhuController,
-                              'Suhu (°C)',
-                              readOnly: widget.draftRecord != null,
-                              isDoctorField: isDoctor,
-                            ),
-                            _buildVitalField(
-                              _beratBadanController,
-                              'Berat badan (kg)',
-                              readOnly: widget.draftRecord != null,
-                              isDoctorField: isDoctor,
-                            ),
-                            _buildVitalField(
-                              _tinggiBadanController,
-                              'Tinggi badan (cm)',
-                              readOnly: widget.draftRecord != null,
-                              isDoctorField: isDoctor,
-                            ),
-                            _buildVitalField(
-                              _denyutNadiController,
-                              'Nadi (x/menit)',
-                              readOnly: widget.draftRecord != null,
-                              isDoctorField: isDoctor,
-                            ),
-                            _buildVitalField(
-                              _frekuensiNapasController,
-                              'Napas (x/menit)',
-                              readOnly: widget.draftRecord != null,
-                              isDoctorField: isDoctor,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _pemeriksaanFisikController,
-                          decoration: const InputDecoration(
-                            labelText: 'Hasil pemeriksaan fisik',
-                            border: OutlineInputBorder(),
-                          ),
-                          maxLines: 2,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _tindakanMedisController,
-                          decoration: const InputDecoration(
-                            labelText: 'Tindakan medis / injeksi dan dosis',
-                            border: OutlineInputBorder(),
-                          ),
-                          maxLines: 2,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _pemeriksaanPenunjangController,
-                          decoration: const InputDecoration(
-                            labelText: 'Hasil pemeriksaan penunjang',
-                            border: OutlineInputBorder(),
-                          ),
-                          maxLines: 2,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _edukasiController,
-                          decoration: const InputDecoration(
-                            labelText: 'Edukasi / saran',
-                            border: OutlineInputBorder(),
-                          ),
-                          maxLines: 2,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _kepatuhanTerapiController,
-                          decoration: const InputDecoration(
-                            labelText: 'Kepatuhan terapi sebelumnya',
-                            border: OutlineInputBorder(),
-                          ),
-                          maxLines: 2,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Pasien membutuhkan rujukan',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                      subtitle: Text(
-                        _needsReferral
-                            ? 'SOAP ini akan muncul di halaman Surat Rujukan.'
-                            : 'Tidak perlu membuat surat rujukan untuk kunjungan ini.',
-                        style: const TextStyle(color: Color(0xFF64748B)),
-                      ),
-                      value: _needsReferral,
-                      activeColor: const Color(0xFF0D9488),
-                      onChanged: (value) =>
-                          setState(() => _needsReferral = value),
-                    ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Buat surat keterangan sakit',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
-                        ),
-                      ),
-                      subtitle: const Text(
-                        'Jika dipilih, pratinjau cetak akan dibuka setelah SOAP tersimpan.',
-                        style: TextStyle(color: Color(0xFF64748B)),
-                      ),
-                      value: _needsSickLeave,
-                      onChanged: (value) =>
-                          setState(() => _needsSickLeave = value),
-                    ),
-                    if (_needsSickLeave) ...[
-                      TextFormField(
-                        controller: _jumlahHariSakitController,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Lama istirahat (hari) *',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          if (!_needsSickLeave) return null;
-                          final days = int.tryParse(value?.trim() ?? '');
-                          return days == null || days < 1
-                              ? 'Masukkan jumlah hari minimal 1.'
-                              : null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      _buildSickLeaveDateField(
-                        _tanggalMulaiSakitController,
-                        'Tanggal mulai *',
-                      ),
-                      const SizedBox(height: 12),
-                      _buildSickLeaveDateField(
-                        _tanggalSelesaiSakitController,
-                        'Tanggal selesai *',
-                        validator: (value) {
-                          if (!_needsSickLeave) return null;
-                          final start = DateTime.tryParse(
-                            _tanggalMulaiSakitController.text,
-                          );
-                          final end = DateTime.tryParse(value?.trim() ?? '');
-                          if (start == null || end == null) {
-                            return 'Tanggal mulai dan selesai wajib valid.';
-                          }
-                          if (end.isBefore(start)) {
-                            return 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
-                          }
-                          final days = int.tryParse(
-                            _jumlahHariSakitController.text.trim(),
-                          );
-                          if (days != end.difference(start).inDays + 1) {
-                            return 'Rentang tanggal harus sesuai dengan jumlah hari.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
+                      else ...[
                         const Text(
-                          'Resep obat',
+                          'Formulasi Pemeriksaan Klinis (SOAP)',
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF1E293B),
                           ),
                         ),
-                        TextButton.icon(
-                          onPressed: _addResepRow,
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('Tambah Obat'),
-                          style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF0D9488),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _subjectiveController,
+                          decoration: const InputDecoration(
+                        labelText: 'S - Subjective (Keluhan Utama & Anamnesis)',
+                            border: OutlineInputBorder(),
+                            alignLabelWithHint: true,
+                          ),
+                          maxLines: 3,
+                          validator: (val) =>
+                              val!.isEmpty ? 'Subjective wajib diisi' : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _objectiveController,
+                          decoration: const InputDecoration(
+                        labelText:
+                            'O - Objective (Pemeriksaan Fisik & Tanda Vital)',
+                            border: OutlineInputBorder(),
+                            alignLabelWithHint: true,
+                          ),
+                          maxLines: 3,
+                          validator: (val) =>
+                              val!.isEmpty ? 'Objective wajib diisi' : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _assessmentController,
+                          decoration: const InputDecoration(
+                            labelText: 'A - Assessment (Diagnosis resmi)',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (val) =>
+                              val!.isEmpty ? 'Assessment wajib diisi' : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _kodeIcd10Controller,
+                          decoration: const InputDecoration(
+                            labelText: 'Kode ICD-10 (opsional)',
+                            border: OutlineInputBorder(),
                           ),
                         ),
-                      ],
-                    ),
-                    const Text(
-                      'Resep tersimpan otomatis di rekam medis saat SOAP diselesaikan.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF64748B),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ..._resepList.asMap().entries.map((entry) {
-                      int index = entry.key;
-                      var item = entry.value;
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _planController,
+                          decoration: const InputDecoration(
+                            labelText:
+                                'P - Plan (Rencana Terapi, Tindakan & Edukasi)',
+                            border: OutlineInputBorder(),
+                            alignLabelWithHint: true,
+                          ),
+                          maxLines: 2,
+                          validator: (val) =>
+                              val!.isEmpty ? 'Plan wajib diisi' : null,
                         ),
-                        child: Row(
+                        const SizedBox(height: 24),
+                        ExpansionTile(
+                          initiallyExpanded: true,
+                          tilePadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Riwayat, tanda vital, dan catatan klinis',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
                           children: [
-                            Expanded(
-                              flex: 3,
-                              child: TextFormField(
-                                controller: item['namaObat'],
-                                decoration: const InputDecoration(
-                                  labelText: 'Nama Obat & Dosis',
-                                  isDense: true,
-                                  border: OutlineInputBorder(),
-                                ),
+                            TextFormField(
+                              controller: _riwayatPenyakitController,
+                              decoration: const InputDecoration(
+                            labelText: 'Riwayat penyakit pasien (termasuk bawaan)',
+                                border: OutlineInputBorder(),
+                                filled: true,
+                                fillColor: Color(0xFFFFFBEB),
                               ),
+                              maxLines: 2,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 1,
-                              child: TextFormField(
-                                controller: item['jumlah'],
-                                decoration: const InputDecoration(
-                                  labelText: 'Jumlah',
-                                  isDense: true,
-                                  border: OutlineInputBorder(),
-                                ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _riwayatKeluargaController,
+                              decoration: const InputDecoration(
+                                labelText: 'Riwayat penyakit keluarga (termasuk bawaan)',
+                                border: OutlineInputBorder(),
+                                filled: true,
+                                fillColor: Color(0xFFFFFBEB),
                               ),
+                              maxLines: 2,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              flex: 3,
-                              child: TextFormField(
-                                controller: item['aturanPakai'],
-                                decoration: const InputDecoration(
-                                  labelText: 'Aturan Pakai',
-                                  isDense: true,
-                                  border: OutlineInputBorder(),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                _buildVitalField(
+                                  _tekananDarahController,
+                                  'Tekanan darah (mmHg)',
+                                  readOnly: widget.draftRecord != null,
+                                  isDoctorField: isDoctor,
                                 ),
-                              ),
+                                _buildVitalField(
+                                  _suhuController,
+                                  'Suhu (°C)',
+                                  readOnly: widget.draftRecord != null,
+                                  isDoctorField: isDoctor,
+                                ),
+                                _buildVitalField(
+                                  _beratBadanController,
+                                  'Berat badan (kg)',
+                                  readOnly: widget.draftRecord != null,
+                                  isDoctorField: isDoctor,
+                                ),
+                                _buildVitalField(
+                                  _tinggiBadanController,
+                                  'Tinggi badan (cm)',
+                                  readOnly: widget.draftRecord != null,
+                                  isDoctorField: isDoctor,
+                                ),
+                                _buildVitalField(
+                                  _denyutNadiController,
+                                  'Nadi (x/menit)',
+                                  readOnly: widget.draftRecord != null,
+                                  isDoctorField: isDoctor,
+                                ),
+                                _buildVitalField(
+                                  _frekuensiNapasController,
+                                  'Napas (x/menit)',
+                                  readOnly: widget.draftRecord != null,
+                                  isDoctorField: isDoctor,
+                                ),
+                              ],
                             ),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.delete_rounded,
-                                color: Colors.redAccent,
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _pemeriksaanFisikController,
+                              decoration: const InputDecoration(
+                                labelText: 'Hasil pemeriksaan fisik',
+                                border: OutlineInputBorder(),
                               ),
-                              onPressed: () => _removeResepRow(index),
+                              maxLines: 2,
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _tindakanMedisController,
+                              decoration: const InputDecoration(
+                                labelText: 'Tindakan medis / injeksi dan dosis',
+                                border: OutlineInputBorder(),
+                              ),
+                              maxLines: 2,
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _pemeriksaanPenunjangController,
+                              decoration: const InputDecoration(
+                                labelText: 'Hasil pemeriksaan penunjang',
+                                border: OutlineInputBorder(),
+                              ),
+                              maxLines: 2,
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _edukasiController,
+                              decoration: const InputDecoration(
+                                labelText: 'Edukasi / saran',
+                                border: OutlineInputBorder(),
+                              ),
+                              maxLines: 2,
+                            ),
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _kepatuhanTerapiController,
+                              decoration: const InputDecoration(
+                                labelText: 'Kepatuhan terapi sebelumnya',
+                                border: OutlineInputBorder(),
+                              ),
+                              maxLines: 2,
                             ),
                           ],
                         ),
-                      );
-                    }).toList(),
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      height: 50,
-                      child: ElevatedButton.icon(
-                        onPressed: soapProvider.isLoading ? null : _submitSoap,
-                        icon: const Icon(
-                          Icons.save_rounded,
-                          color: Colors.white,
+                        const SizedBox(height: 16),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Pasien membutuhkan rujukan',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                          subtitle: Text(
+                            _needsReferral
+                                ? 'SOAP ini akan muncul di halaman Surat Rujukan.'
+                                : 'Tidak perlu membuat surat rujukan untuk kunjungan ini.',
+                            style: const TextStyle(color: Color(0xFF64748B)),
+                          ),
+                          value: _needsReferral,
+                          activeColor: const Color(0xFF0D9488),
+                          onChanged: (value) =>
+                              setState(() => _needsReferral = value),
                         ),
-                        label: const Text(
-                          'LENGKAPI SOAP & SELESAI',
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Buat surat keterangan sakit',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                          subtitle: const Text(
+                            'Jika dipilih, pratinjau cetak akan dibuka setelah SOAP tersimpan.',
+                            style: TextStyle(color: Color(0xFF64748B)),
+                          ),
+                          value: _needsSickLeave,
+                          onChanged: (value) =>
+                              setState(() => _needsSickLeave = value),
+                        ),
+                        if (_needsSickLeave) ...[
+                          TextFormField(
+                            controller: _jumlahHariSakitController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Lama istirahat (hari) *',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (value) {
+                              if (!_needsSickLeave) return null;
+                              final days = int.tryParse(value?.trim() ?? '');
+                              return days == null || days < 1
+                                  ? 'Masukkan jumlah hari minimal 1.'
+                                  : null;
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          _buildSickLeaveDateField(
+                            _tanggalMulaiSakitController,
+                            'Tanggal mulai *',
+                          ),
+                          const SizedBox(height: 12),
+                          _buildSickLeaveDateField(
+                            _tanggalSelesaiSakitController,
+                            'Tanggal selesai *',
+                            validator: (value) {
+                              if (!_needsSickLeave) return null;
+                              final start = DateTime.tryParse(
+                                _tanggalMulaiSakitController.text,
+                              );
+                          final end = DateTime.tryParse(value?.trim() ?? '');
+                              if (start == null || end == null) {
+                                return 'Tanggal mulai dan selesai wajib valid.';
+                              }
+                              if (end.isBefore(start)) {
+                                return 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+                              }
+                              final days = int.tryParse(
+                                _jumlahHariSakitController.text.trim(),
+                              );
+                              if (days != end.difference(start).inDays + 1) {
+                                return 'Rentang tanggal harus sesuai dengan jumlah hari.';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Resep obat',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1E293B),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: _addResepRow,
+                              icon: const Icon(Icons.add_rounded, size: 18),
+                              label: const Text('Tambah Obat'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFF0D9488),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Text(
+                          'Resep tersimpan otomatis di rekam medis saat SOAP diselesaikan.',
                           style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
                           ),
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0D9488),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                        const SizedBox(height: 8),
+                        ..._resepList.asMap().entries.map((entry) {
+                          int index = entry.key;
+                          var item = entry.value;
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: TextFormField(
+                                    controller: item['namaObat'],
+                                    decoration: const InputDecoration(
+                                      labelText: 'Nama Obat & Dosis',
+                                      isDense: true,
+                                      border: OutlineInputBorder(),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 1,
+                                  child: TextFormField(
+                                    controller: item['jumlah'],
+                                    decoration: const InputDecoration(
+                                      labelText: 'Jumlah',
+                                      isDense: true,
+                                      border: OutlineInputBorder(),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 3,
+                                  child: TextFormField(
+                                    controller: item['aturanPakai'],
+                                    decoration: const InputDecoration(
+                                      labelText: 'Aturan Pakai',
+                                      isDense: true,
+                                      border: OutlineInputBorder(),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_rounded,
+                                    color: Colors.redAccent,
+                                  ),
+                                  onPressed: () => _removeResepRow(index),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        const SizedBox(height: 32),
+                        SizedBox(
+                          height: 50,
+                          child: ElevatedButton.icon(
+                        onPressed: soapProvider.isLoading ? null : _submitSoap,
+                            icon: const Icon(
+                              Icons.save_rounded,
+                              color: Colors.white,
+                            ),
+                            label: const Text(
+                              'LENGKAPI SOAP & SELESAI',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0D9488),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
+                      ],
                     ],
-                  ],
                   ),
                 ),
               ),
