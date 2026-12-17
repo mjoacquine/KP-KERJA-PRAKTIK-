@@ -36,40 +36,40 @@ class DesktopSidebar extends StatelessWidget {
           InkWell(
             onTap: () => onItemSelected(0),
             child: Container(
-            padding: const EdgeInsets.all(20),
-            color: const Color(0xFF0F172A),
-            child: Row(
-              children: [
-                const CircleAvatar(
-                  backgroundColor: Color(0xFF0D9488),
-                  child: Icon(Icons.local_hospital, color: Colors.white),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Fasyankes dr. Irwan',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        currentUser?.role ?? 'Staf Medis',
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
+              padding: const EdgeInsets.all(20),
+              color: const Color(0xFF0F172A),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    backgroundColor: Color(0xFF0D9488),
+                    child: Icon(Icons.local_hospital, color: Colors.white),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Fasyankes dr. Irwan',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          currentUser?.role ?? 'Staf Medis',
+                          style: const TextStyle(
+                            color: Color(0xFF94A3B8),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const Divider(height: 1, color: Color(0xFF334155)),
@@ -80,48 +80,52 @@ class DesktopSidebar extends StatelessWidget {
               thumbVisibility: true,
               child: ScrollConfiguration(
                 behavior: const MaterialScrollBehavior().copyWith(
-                  dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.stylus},
+                  dragDevices: {
+                    PointerDeviceKind.touch,
+                    PointerDeviceKind.mouse,
+                    PointerDeviceKind.stylus,
+                  },
                 ),
                 child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              children: [
-                _buildNavItem(
-                  index: 0,
-                  icon: Icons.dashboard_rounded,
-                  title: 'Dashboard',
-                ),
-                _buildNavItem(
-                  index: 1,
-                  icon: Icons.people_alt_rounded,
-                  title: 'Manajemen Pasien',
-                ),
-                _buildNavItem(
-                  index: 2,
-                  icon: Icons.medical_services_rounded,
-                  title: 'Pemeriksaan SOAP',
-                ),
-                _buildNavItem(
-                  index: 3,
-                  icon: Icons.swap_horiz_rounded,
-                  title: 'Surat Rujukan',
-                ),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  children: [
+                    _buildNavItem(
+                      index: 0,
+                      icon: Icons.dashboard_rounded,
+                      title: 'Dashboard',
+                    ),
+                    _buildNavItem(
+                      index: 1,
+                      icon: Icons.people_alt_rounded,
+                      title: 'Manajemen Pasien',
+                    ),
+                    _buildNavItem(
+                      index: 2,
+                      icon: Icons.medical_services_rounded,
+                      title: 'Pemeriksaan SOAP',
+                    ),
+                    _buildNavItem(
+                      index: 3,
+                      icon: Icons.swap_horiz_rounded,
+                      title: 'Surat Rujukan',
+                    ),
 
-                // Menu Khusus Dokter: Manajemen User / Staf
-                if (isDoctor)
-                  _buildNavItem(
-                    index: 4,
-                    icon: Icons.admin_panel_settings_rounded,
-                    title: 'Manajemen User',
-                  ),
+                    // Menu Khusus Dokter: Manajemen User / Staf
+                    if (isDoctor)
+                      _buildNavItem(
+                        index: 4,
+                        icon: Icons.admin_panel_settings_rounded,
+                        title: 'Manajemen User',
+                      ),
 
-                // Menu Laporan (Dokter: Akses Penuh, Perawat: Dibatasi/Ringkas)
-                _buildNavItem(
-                  index: isDoctor ? 5 : 4,
-                  icon: Icons.bar_chart_rounded,
-                  title: isDoctor ? 'Laporan & Ekspor' : 'Laporan Kunjungan',
-                ),
-              ],
+                    // Menu Laporan (Dokter: Akses Penuh, Perawat: Dibatasi/Ringkas)
+                    _buildNavItem(
+                      index: isDoctor ? 5 : 4,
+                      icon: Icons.bar_chart_rounded,
+                      title: 'Laporan',
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -137,7 +141,8 @@ class DesktopSidebar extends StatelessWidget {
                 try {
                   await authProvider.logout();
                   if (context.mounted) {
-                    Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                    Navigator.of(context)
+                        .pushNamedAndRemoveUntil('/', (route) => false);
                   }
                 } catch (error) {
                   if (context.mounted) {
