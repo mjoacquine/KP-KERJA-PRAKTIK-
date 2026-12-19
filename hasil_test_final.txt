@@ -1,0 +1,43 @@
+LAPORAN HASIL PENGUJIAN OTOMATIS FLUTTER
+========================================
+
+Tanggal pengujian : 19 Desember 2026
+Perintah           : flutter.bat test --reporter expanded
+SDK Flutter        : D:\mpd\flutter_windows_3.50.3-stable\flutter\bin\flutter.bat
+Direktori proyek   : D:\mpd\KP-KERJA-PRAKTIK-
+Status             : BERHASIL
+
+RINGKASAN
+---------
+Jumlah test lulus  : 11
+Jumlah test gagal  : 0
+Hasil              : All tests passed!
+
+RINCIAN TEST
+------------
+test/domain_models_test.dart (7 test)
+  1. PatientModel preserves patient data when serialized to and from a map
+  2. PatientModel supports legacy patient names and default values
+  3. PatientModel copyWith updates identity fields without losing patient data
+  4. ReferralModel preserves referral and medical-record linkage in map conversion
+  5. ReferralModel supports legacy diagnosis fields and default referral status
+  6. UserModel normalizes valid roles and falls back to the Firebase email
+  7. UserModel rejects missing and unsupported roles
+
+test/medical_record_model_test.dart (2 test)
+  1. SOAP workflow and nurse identity survive map serialization
+  2. legacy records default to completed SOAP status
+
+test/widget_test.dart (2 test)
+  1. shows the allergy warning and patient allergy
+  2. hides the warning when the patient has no allergies
+
+CATATAN
+-------
+- Flutter berhasil menyelesaikan resolusi dependensi dan menjalankan semua test.
+- Ada notifikasi bahwa beberapa paket memiliki versi lebih baru yang tidak
+  sesuai dengan batas versi dependensi saat ini. Notifikasi ini tidak
+  menyebabkan kegagalan test.
+- Perintah ini hanya menjalankan unit/widget test. Perintah ini tidak menjalankan
+  flutter analyze atau release build.
+- Test ini tidak menguji koneksi Firebase Authentication/Firestore secara live.
