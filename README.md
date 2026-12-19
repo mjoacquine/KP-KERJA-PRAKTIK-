@@ -33,3 +33,23 @@ Di Firebase Console:
 Form login menerima email dan kata sandi Firebase. Akun yang berhasil
 terautentikasi tetapi tidak memiliki profil Firestore yang valid tidak akan
 dibiarkan dalam keadaan login.
+
+## Pemeriksaan dan pengujian
+
+Jalankan seluruh pemeriksaan lokal dari PowerShell di Windows:
+
+```powershell
+.\scripts\test_final.ps1
+```
+
+Script menjalankan `flutter analyze`, semua unit/widget test di folder `test/`,
+dan release build untuk web. Untuk melewati build:
+
+```powershell
+.\scripts\test_final.ps1 -SkipBuild
+```
+
+Test lokal mencakup serialisasi model serta widget peringatan alergi. Test ini
+tidak menggantikan pengujian integrasi Firebase Authentication/Firestore;
+integrasi tersebut perlu diuji dengan konfigurasi Firebase dan akun uji yang
+sesuai, serta Security Rules pada proyek yang digunakan.
