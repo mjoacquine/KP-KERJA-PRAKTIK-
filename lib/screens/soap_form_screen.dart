@@ -13,6 +13,8 @@ class SoapFormScreen extends StatefulWidget {
   final String patientId;
   final String patientName;
   final String noRm;
+  final int? patientAge;
+  final String patientAddress;
   final String riwayatAlergi;
   final String riwayatPenyakit;
   final MedicalRecordModel? draftRecord;
@@ -23,6 +25,8 @@ class SoapFormScreen extends StatefulWidget {
     required this.patientId,
     required this.patientName,
     required this.noRm,
+    this.patientAge,
+    this.patientAddress = '',
     required this.riwayatAlergi,
     this.riwayatPenyakit = '',
     this.draftRecord,
@@ -63,6 +67,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
       TextEditingController();
   final TextEditingController _jumlahHariSakitController =
       TextEditingController();
+  final TextEditingController _pekerjaanController = TextEditingController();
   late final TextEditingController _tanggalMulaiSakitController;
   late final TextEditingController _tanggalSelesaiSakitController;
 
@@ -70,6 +75,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
   final List<Map<String, TextEditingController>> _resepList = [];
   bool _needsReferral = false;
   bool _needsSickLeave = false;
+  bool _needsHealthCertificate = false;
 
   @override
   void initState() {
@@ -110,7 +116,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
           'namaObat': TextEditingController(
             text: obat['namaObat']?.toString() ?? '',
           ),
-          'jumlah': TextEditingController(text: obat['jumlah']?.toString() ?? ''),
+          'jumlah': TextEditingController(
+            text: obat['jumlah']?.toString() ?? '',
+          ),
           'aturanPakai': TextEditingController(
             text: obat['aturanPakai']?.toString() ?? '',
           ),
@@ -148,6 +156,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
     _edukasiController.dispose();
     _kepatuhanTerapiController.dispose();
     _jumlahHariSakitController.dispose();
+    _pekerjaanController.dispose();
     _tanggalMulaiSakitController.dispose();
     _tanggalSelesaiSakitController.dispose();
     for (var item in _resepList) {
@@ -223,8 +232,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                   ? 'Simpan pemeriksaan dokter'
                   : 'Selesaikan SOAP'
             : 'Simpan pemeriksaan perawat',
-        message:
-            isDoctor
+        message: isDoctor
             ? widget.draftRecord == null
                   ? 'Simpan hasil pemeriksaan dokter untuk ${widget.patientName}?'
                   : 'Lengkapi SOAP untuk pasien ${widget.patientName}?'
@@ -258,18 +266,34 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
               await soapProvider.saveNurseAssessment(newRecord);
             }
 
-            String? sickLeavePrintError;
+            String? certificatePrintError;
             if (isDoctor && newRecord.suratSakitDiperlukan) {
               try {
                 await PdfPrintService().printSickLeaveLetter(
                   namaPasien: widget.patientName,
+                  umur: widget.patientAge?.toString() ?? '',
+                  pekerjaan: _pekerjaanController.text.trim(),
+                  alamat: widget.patientAddress,
                   jumlahHari: newRecord.jumlahHariSakit!,
                   tanggalMulai: newRecord.tanggalMulaiSakit,
                   tanggalSelesai: newRecord.tanggalSelesaiSakit,
                   namaDokter: newRecord.namaDokter,
                 );
               } catch (error) {
-                sickLeavePrintError = error.toString();
+                certificatePrintError = error.toString();
+              }
+            }
+            if (isDoctor && _needsHealthCertificate) {
+              try {
+                await PdfPrintService().printHealthCertificate(
+                  namaPasien: widget.patientName,
+                  umur: widget.patientAge?.toString() ?? '',
+                  pekerjaan: _pekerjaanController.text.trim(),
+                  alamat: widget.patientAddress,
+                  namaDokter: newRecord.namaDokter,
+                );
+              } catch (error) {
+                certificatePrintError = error.toString();
               }
             }
 
@@ -277,16 +301,16 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    sickLeavePrintError == null
+                    certificatePrintError == null
                         ? isDoctor
                               ? widget.draftRecord == null
                                     ? 'Pemeriksaan dokter berhasil disimpan.'
                                     : 'SOAP selesai disimpan!'
                               : 'Pemeriksaan perawat terkirim ke antrean dokter.'
-                        : 'SOAP tersimpan, tetapi surat sakit gagal dicetak: '
-                              '$sickLeavePrintError',
+                        : 'SOAP tersimpan, tetapi surat keterangan gagal dicetak: '
+                              '$certificatePrintError',
                   ),
-                  backgroundColor: sickLeavePrintError == null
+                  backgroundColor: certificatePrintError == null
                       ? Colors.teal
                       : Colors.orange.shade800,
                 ),
@@ -337,8 +361,8 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
 
   MedicalRecordModel _buildDoctorRecord(String uid, String name) {
     final draft = widget.draftRecord;
-    final visitDate = draft?.tanggalKunjungan ??
-        DateTime.now().toIso8601String();
+    final visitDate =
+        draft?.tanggalKunjungan ?? DateTime.now().toIso8601String();
     final resepData = _resepList
         .map((item) {
           return {
@@ -348,9 +372,8 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
           };
         })
         .where(
-          (obat) => obat.values.any(
-            (value) => value.toString().trim().isNotEmpty,
-          ),
+          (obat) =>
+              obat.values.any((value) => value.toString().trim().isNotEmpty),
         )
         .toList();
     return MedicalRecordModel(
@@ -375,15 +398,11 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
       resepObat: resepData,
       riwayatPenyakit: _riwayatPenyakitController.text.trim(),
       riwayatPenyakitKeluarga: _riwayatKeluargaController.text.trim(),
-      tekananDarah:
-          draft?.tekananDarah ?? _tekananDarahController.text.trim(),
+      tekananDarah: draft?.tekananDarah ?? _tekananDarahController.text.trim(),
       suhu: draft?.suhu ?? _suhuController.text.trim(),
-      beratBadan:
-          draft?.beratBadan ?? _beratBadanController.text.trim(),
-      tinggiBadan:
-          draft?.tinggiBadan ?? _tinggiBadanController.text.trim(),
-      denyutNadi:
-          draft?.denyutNadi ?? _denyutNadiController.text.trim(),
+      beratBadan: draft?.beratBadan ?? _beratBadanController.text.trim(),
+      tinggiBadan: draft?.tinggiBadan ?? _tinggiBadanController.text.trim(),
+      denyutNadi: draft?.denyutNadi ?? _denyutNadiController.text.trim(),
       frekuensiNapas:
           draft?.frekuensiNapas ?? _frekuensiNapasController.text.trim(),
       pemeriksaanFisik: _pemeriksaanFisikController.text.trim(),
@@ -514,7 +533,8 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                   child: ListView(
                     children: [
                       _buildWorkflowBanner(isDoctor),
-                    if (!isDoctor) ..._buildNurseFields(soapProvider)
+                      if (!isDoctor)
+                        ..._buildNurseFields(soapProvider)
                       else ...[
                         const Text(
                           'Formulasi Pemeriksaan Klinis (SOAP)',
@@ -528,7 +548,8 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         TextFormField(
                           controller: _subjectiveController,
                           decoration: const InputDecoration(
-                        labelText: 'S - Subjective (Keluhan Utama & Anamnesis)',
+                            labelText:
+                                'S - Subjective (Keluhan Utama & Anamnesis)',
                             border: OutlineInputBorder(),
                             alignLabelWithHint: true,
                           ),
@@ -540,8 +561,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         TextFormField(
                           controller: _objectiveController,
                           decoration: const InputDecoration(
-                        labelText:
-                            'O - Objective (Pemeriksaan Fisik & Tanda Vital)',
+                            labelText: 'O - Objective (Pemeriksaan Fisik & Tanda Vital)',
                             border: OutlineInputBorder(),
                             alignLabelWithHint: true,
                           ),
@@ -553,7 +573,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         TextFormField(
                           controller: _assessmentController,
                           decoration: const InputDecoration(
-                            labelText: 'A - Assessment (Diagnosis resmi)',
+                            labelText: 'A - Assessment (Diagnosis & DD)',
                             border: OutlineInputBorder(),
                           ),
                           validator: (val) =>
@@ -571,8 +591,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         TextFormField(
                           controller: _planController,
                           decoration: const InputDecoration(
-                            labelText:
-                                'P - Plan (Rencana Terapi, Tindakan & Edukasi)',
+                            labelText: 'P - Plan / Prognosis (Rencana Terapi, Tindakan & Edukasi)',
                             border: OutlineInputBorder(),
                             alignLabelWithHint: true,
                           ),
@@ -595,7 +614,8 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                             TextFormField(
                               controller: _riwayatPenyakitController,
                               decoration: const InputDecoration(
-                            labelText: 'Riwayat penyakit pasien (termasuk bawaan)',
+                                labelText:
+                                    'Riwayat penyakit pasien (termasuk bawaan)',
                                 border: OutlineInputBorder(),
                                 filled: true,
                                 fillColor: Color(0xFFFFFBEB),
@@ -741,6 +761,39 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                           onChanged: (value) =>
                               setState(() => _needsSickLeave = value),
                         ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Buat surat keterangan sehat',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E293B),
+                            ),
+                          ),
+                          subtitle: const Text(
+                            'Jika dipilih, pratinjau cetak akan dibuka setelah SOAP tersimpan.',
+                            style: TextStyle(color: Color(0xFF64748B)),
+                          ),
+                          value: _needsHealthCertificate,
+                          onChanged: (value) {
+                            setState(() {
+                              _needsHealthCertificate = value;
+                              if (value) _needsSickLeave = false;
+                            });
+                          },
+                        ),
+                        if (_needsSickLeave || _needsHealthCertificate) ...[
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _pekerjaanController,
+                            decoration: const InputDecoration(
+                              labelText: 'Pekerjaan',
+                              hintText: 'Isi pekerjaan secara manual',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         if (_needsSickLeave) ...[
                           TextFormField(
                             controller: _jumlahHariSakitController,
@@ -771,7 +824,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                               final start = DateTime.tryParse(
                                 _tanggalMulaiSakitController.text,
                               );
-                          final end = DateTime.tryParse(value?.trim() ?? '');
+                              final end = DateTime.tryParse(
+                                value?.trim() ?? '',
+                              );
                               if (start == null || end == null) {
                                 return 'Tanggal mulai dan selesai wajib valid.';
                               }
@@ -828,7 +883,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFFF8FAFC),
                               borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                              border: Border.all(
+                                color: const Color(0xFFE2E8F0),
+                              ),
                             ),
                             child: Row(
                               children: [
@@ -882,7 +939,9 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
                         SizedBox(
                           height: 50,
                           child: ElevatedButton.icon(
-                        onPressed: soapProvider.isLoading ? null : _submitSoap,
+                            onPressed: soapProvider.isLoading
+                                ? null
+                                : _submitSoap,
                             icon: const Icon(
                               Icons.save_rounded,
                               color: Colors.white,
@@ -1094,10 +1153,7 @@ class _SoapFormScreenState extends State<SoapFormScreen> {
           const SizedBox(height: 4),
           Text(
             message,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF475569),
-            ),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
           ),
         ],
       ),

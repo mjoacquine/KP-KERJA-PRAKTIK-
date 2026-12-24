@@ -2,7 +2,187 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../models/medical_record_model.dart';
+
 class PdfPrintService {
+  Future<void> shareMedicalHistory({
+    required String namaPasien,
+    required String noRm,
+    required String riwayatAlergi,
+    required List<MedicalRecordModel> records,
+  }) async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(36, 32, 36, 36),
+        header: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(
+              'PRAKTIK MANDIRI dr. Irwan',
+              style: pw.TextStyle(
+                fontSize: 16,
+                fontWeight: pw.FontWeight.bold,
+                color: PdfColors.teal800,
+              ),
+            ),
+            pw.Text(
+              'Riwayat Rekam Medis Pasien',
+              style: const pw.TextStyle(fontSize: 10),
+            ),
+            pw.Divider(color: PdfColors.teal700),
+          ],
+        ),
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Halaman ${context.pageNumber}',
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+          ),
+        ),
+        build: (context) => [
+          pw.Table(
+            border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+            columnWidths: const {
+              0: pw.FixedColumnWidth(115),
+              1: pw.FlexColumnWidth(),
+            },
+            children: [
+              _historyIdentityRow('Nama pasien', namaPasien),
+              _historyIdentityRow('No. rekam medis', noRm),
+              _historyIdentityRow('Riwayat alergi', riwayatAlergi),
+            ],
+          ),
+          pw.SizedBox(height: 16),
+          pw.Text(
+            'DAFTAR KUNJUNGAN (${records.length})',
+            style: pw.TextStyle(
+              fontSize: 11,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.teal800,
+            ),
+          ),
+          pw.SizedBox(height: 8),
+          ...records.asMap().entries.map(
+            (entry) => _historyRecordSection(entry.key + 1, entry.value),
+          ),
+        ],
+      ),
+    );
+
+    final safeName = namaPasien.trim().replaceAll(
+      RegExp(r'[^a-zA-Z0-9_-]+'),
+      '_',
+    );
+    await Printing.sharePdf(
+      bytes: await pdf.save(),
+      filename:
+          'riwayat_rekam_medis_${safeName.isEmpty ? 'pasien' : safeName}.pdf',
+    );
+  }
+
+  pw.TableRow _historyIdentityRow(String label, String value) {
+    return pw.TableRow(
+      children: [
+        pw.Padding(
+          padding: const pw.EdgeInsets.all(6),
+          child: pw.Text(
+            label,
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9),
+          ),
+        ),
+        pw.Padding(
+          padding: const pw.EdgeInsets.all(6),
+          child: pw.Text(
+            value.isEmpty ? '-' : value,
+            style: const pw.TextStyle(fontSize: 9),
+          ),
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _historyRecordSection(int number, MedicalRecordModel record) {
+    final resep = record.resepObat
+        .map(
+          (obat) => [
+            obat['namaObat']?.toString() ?? '',
+            obat['jumlah']?.toString() ?? '',
+            obat['aturanPakai']?.toString() ?? '',
+          ].where((item) => item.isNotEmpty).join(' - '),
+        )
+        .where((item) => item.isNotEmpty)
+        .join('; ');
+
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(bottom: 12),
+      padding: const pw.EdgeInsets.all(10),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey300, width: 0.7),
+        borderRadius: pw.BorderRadius.circular(4),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            '$number. Kunjungan: ${record.tanggalKunjungan.isEmpty ? '-' : record.tanggalKunjungan}',
+            style: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.teal800,
+            ),
+          ),
+          pw.SizedBox(height: 6),
+          _historyTextRow('Dokter', record.namaDokter),
+          _historyTextRow('Subjective', record.subjective),
+          _historyTextRow('Objective', record.objective),
+          _historyTextRow('Assessment / Diagnosis', record.assessment),
+          _historyTextRow('Kode ICD-10', record.kodeIcd10),
+          _historyTextRow('Plan / Terapi', record.plan),
+          _historyTextRow('Riwayat penyakit', record.riwayatPenyakit),
+          _historyTextRow('Riwayat keluarga', record.riwayatPenyakitKeluarga),
+          _historyTextRow(
+            'Tanda vital',
+            [
+              if (record.tekananDarah.isNotEmpty) 'TD: ${record.tekananDarah}',
+              if (record.suhu.isNotEmpty) 'Suhu: ${record.suhu}',
+              if (record.beratBadan.isNotEmpty) 'BB: ${record.beratBadan}',
+              if (record.tinggiBadan.isNotEmpty) 'TB: ${record.tinggiBadan}',
+              if (record.denyutNadi.isNotEmpty) 'Nadi: ${record.denyutNadi}',
+              if (record.frekuensiNapas.isNotEmpty)
+                'Napas: ${record.frekuensiNapas}',
+            ].join(', '),
+          ),
+          _historyTextRow('Pemeriksaan fisik', record.pemeriksaanFisik),
+          _historyTextRow('Tindakan medis', record.tindakanMedis),
+          _historyTextRow('Pemeriksaan penunjang', record.pemeriksaanPenunjang),
+          _historyTextRow('Edukasi', record.edukasi),
+          _historyTextRow('Kepatuhan terapi', record.kepatuhanTerapi),
+          _historyTextRow('Resep obat', resep),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _historyTextRow(String label, String value) {
+    if (value.trim().isEmpty) return pw.SizedBox();
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 3),
+      child: pw.RichText(
+        text: pw.TextSpan(
+          children: [
+            pw.TextSpan(
+              text: '$label: ',
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9),
+            ),
+            pw.TextSpan(text: value, style: const pw.TextStyle(fontSize: 9)),
+          ],
+        ),
+      ),
+    );
+  }
+
   // 1. Cetak / Preview Surat Rujukan
   Future<void> printReferralLetter({
     required String namaPasien,
@@ -308,7 +488,9 @@ class PdfPrintService {
   // 2. Cetak / Preview Surat Keterangan Sakit
   Future<void> printSickLeaveLetter({
     required String namaPasien,
+    String umur = '',
     String pekerjaan = '',
+    String alamat = '',
     required int jumlahHari,
     required String tanggalMulai,
     required String tanggalSelesai,
@@ -318,62 +500,76 @@ class PdfPrintService {
 
     pdf.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.a5, // Ukuran A5 untuk surat keterangan
+        pageFormat: PdfPageFormat.a5,
+        margin: const pw.EdgeInsets.all(28),
         build: (pw.Context context) {
-          return pw.Padding(
-            padding: const pw.EdgeInsets.all(16),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Center(
-                  child: pw.Column(
-                    children: [
-                      pw.Text(
-                        'SURAT KETERANGAN SAKIT',
-                        style: pw.TextStyle(
-                          fontSize: 14,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
-                      ),
-                      pw.Text(
-                        'Fasyankes Praktik Mandiri dr. Irwan',
-                        style: const pw.TextStyle(fontSize: 10),
-                      ),
-                      pw.Divider(),
-                    ],
-                  ),
-                ),
-                pw.SizedBox(height: 12),
-                pw.Text('Yang bertanda tangan di bawah ini menerangkan bahwa:'),
-                pw.SizedBox(height: 8),
-                pw.Text('Nama : $namaPasien'),
-                if (pekerjaan.isNotEmpty) pw.Text('Pekerjaan : $pekerjaan'),
-                pw.SizedBox(height: 8),
-                pw.Text(
-                  'Mengingat kondisi kesehatannya, pasien tersebut memerlukan istirahat selama $jumlahHari hari, terhitung mulai tanggal $tanggalMulai sampai dengan $tanggalSelesai.',
-                ),
-                pw.SizedBox(height: 16),
-                pw.Text(
-                  'Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.',
-                ),
-                pw.Spacer(),
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.end,
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Center(
+                child: pw.Column(
                   children: [
-                    pw.Column(
-                      children: [
-                        pw.Text('Dokter Pemeriksa,'),
-                        pw.SizedBox(height: 35),
-                        pw.Text(
-                          namaDokter,
-                          style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-                        ),
-                      ],
+                    pw.Text(
+                      'PRAKTIK MANDIRI dr. Irwan',
+                      style: pw.TextStyle(
+                        fontSize: 12,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.teal800,
+                      ),
+                    ),
+                    pw.SizedBox(height: 6),
+                    pw.Text(
+                      'SURAT KETERANGAN SAKIT',
+                      style: pw.TextStyle(
+                        fontSize: 15,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.SizedBox(height: 8),
+                    pw.Divider(color: PdfColors.teal700),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 18),
+              pw.Text('Yang bertanda tangan di bawah ini menerangkan bahwa:'),
+              pw.SizedBox(height: 12),
+              _certificateIdentityRow('Nama', namaPasien),
+              _certificateIdentityRow('Umur', umur),
+              _certificateIdentityRow('Pekerjaan', pekerjaan),
+              _certificateIdentityRow('Alamat', alamat),
+              pw.SizedBox(height: 12),
+              pw.Text(
+                'Berdasarkan hasil pemeriksaan kesehatan, yang bersangkutan '
+                'memerlukan istirahat selama $jumlahHari hari, terhitung mulai '
+                'tanggal ${_formatReferralDate(tanggalMulai)} sampai dengan '
+                'tanggal ${_formatReferralDate(tanggalSelesai)}.',
+                textAlign: pw.TextAlign.justify,
+              ),
+              pw.SizedBox(height: 14),
+              pw.Text(
+                'Demikian surat keterangan ini dibuat untuk dipergunakan '
+                'sebagaimana mestinya.',
+              ),
+              pw.Spacer(),
+              pw.Align(
+                alignment: pw.Alignment.centerRight,
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    pw.Text(
+                      'Palembang, ${_formatReferralDate(DateTime.now().toIso8601String())}',
+                    ),
+                    pw.SizedBox(height: 10),
+                    pw.Text('Dokter Pemeriksa,'),
+                    pw.SizedBox(height: 38),
+                    pw.Text(
+                      namaDokter,
+                      style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),
@@ -381,6 +577,120 @@ class PdfPrintService {
 
     await Printing.layoutPdf(
       onLayout: (PdfPageFormat format) async => pdf.save(),
+    );
+  }
+
+  // 3. Cetak / Preview Surat Keterangan Sehat
+  Future<void> printHealthCertificate({
+    required String namaPasien,
+    String umur = '',
+    String pekerjaan = '',
+    String alamat = '',
+    required String namaDokter,
+  }) async {
+    final pdf = pw.Document();
+    final tanggalSurat = _formatReferralDate(DateTime.now().toIso8601String());
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a5,
+        margin: const pw.EdgeInsets.all(28),
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Center(
+                child: pw.Column(
+                  children: [
+                    pw.Text(
+                      'PRAKTIK MANDIRI dr. Irwan',
+                      style: pw.TextStyle(
+                        fontSize: 12,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.teal800,
+                      ),
+                    ),
+                    pw.SizedBox(height: 6),
+                    pw.Text(
+                      'SURAT KETERANGAN SEHAT',
+                      style: pw.TextStyle(
+                        fontSize: 15,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.SizedBox(height: 8),
+                    pw.Divider(color: PdfColors.teal700),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 18),
+              pw.Text('Yang bertanda tangan di bawah ini menerangkan bahwa:'),
+              pw.SizedBox(height: 12),
+              _certificateIdentityRow('Nama', namaPasien),
+              _certificateIdentityRow('Umur', umur),
+              _certificateIdentityRow('Pekerjaan', pekerjaan),
+              _certificateIdentityRow('Alamat', alamat),
+              pw.SizedBox(height: 12),
+              pw.RichText(
+                textAlign: pw.TextAlign.justify,
+                text: pw.TextSpan(
+                  children: [
+                    pw.TextSpan(
+                      text:
+                          'Berdasarkan hasil pemeriksaan kesehatan yang telah '
+                          'dilakukan, yang bersangkutan dinyatakan dalam keadaan ',
+                    ),
+                    pw.TextSpan(
+                      text: 'sehat',
+                      style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 14),
+              pw.Text(
+                'Demikian surat keterangan ini dibuat untuk keperluan '
+                'sebagaimana mestinya.',
+              ),
+              pw.SizedBox(height: 14),
+              pw.Spacer(),
+              pw.Align(
+                alignment: pw.Alignment.centerRight,
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    pw.Text('Palembang, $tanggalSurat'),
+                    pw.SizedBox(height: 10),
+                    pw.Text('Dokter Pemeriksa,'),
+                    pw.SizedBox(height: 38),
+                    pw.Text(
+                      namaDokter,
+                      style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => pdf.save(),
+    );
+  }
+
+  pw.Widget _certificateIdentityRow(String label, String value) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 6),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.SizedBox(width: 72, child: pw.Text('$label :')),
+          pw.Expanded(child: pw.Text(value.isEmpty ? '-' : value)),
+        ],
+      ),
     );
   }
 }

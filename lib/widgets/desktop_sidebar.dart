@@ -119,12 +119,13 @@ class DesktopSidebar extends StatelessWidget {
                         title: 'Manajemen User',
                       ),
 
-                    // Menu Laporan (Dokter: Akses Penuh, Perawat: Dibatasi/Ringkas)
-                    _buildNavItem(
-                      index: isDoctor ? 5 : 4,
-                      icon: Icons.bar_chart_rounded,
-                      title: 'Laporan',
-                    ),
+                    // Laporan hanya tersedia untuk dokter.
+                    if (isDoctor)
+                      _buildNavItem(
+                        index: 5,
+                        icon: Icons.bar_chart_rounded,
+                        title: 'Laporan',
+                      ),
                   ],
                 ),
               ),

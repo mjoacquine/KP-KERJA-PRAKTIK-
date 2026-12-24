@@ -24,6 +24,10 @@ class ReportService {
       final diagnosisCount = <String, int>{};
       final medicationCount = <String, int>{};
       final treatmentCount = <String, int>{};
+      final monthlyPatients = <String>{};
+      final interventionRecap = <String, int>{};
+      var diagnosticActionCount = 0;
+      var interventionCount = 0;
       final details = <Map<String, dynamic>>[];
       final today = DateTime.now();
       var newVisitCount = 0;
@@ -87,6 +91,23 @@ class ReportService {
           );
         }
 
+        final patientKey =
+            '${_text(data['noRm'])}|${_text(data['namaPasien'])}';
+        monthlyPatients.add(patientKey);
+
+        final planPrognosis = _text(data['plan']);
+        if (planPrognosis.isNotEmpty) {
+          diagnosticActionCount++;
+        }
+        if (_hasText(data['tindakanMedis'])) {
+          interventionCount++;
+          interventionRecap.update(
+            treatment,
+            (count) => count + 1,
+            ifAbsent: () => 1,
+          );
+        }
+
         details.add({
           'noRm': _text(data['noRm']),
           'namaPasien': _text(data['namaPasien']),
@@ -106,6 +127,7 @@ class ReportService {
           'tinggiBadan': _text(data['tinggiBadan']),
           'edukasi': _text(data['edukasi']),
           'tindakanMedis': treatment,
+          'pemeriksaanPenunjang': _text(data['pemeriksaanPenunjang']),
           'resepObat': prescriptions
               .map(
                 (item) =>
@@ -152,6 +174,17 @@ class ReportService {
         'diagnosisSummary': diagnosisCount,
         'obatSummary': medicationCount,
         'tindakanSummary': treatmentCount,
+        'ringkasanBulanan': [
+          {
+            'bulan': bulanTahun,
+            'jumlahPasien': monthlyPatients.length,
+            'jumlahTindakanDiagnostik': diagnosticActionCount,
+            'rincianTindakanDiagnostik':
+                'Interpretasi hasil lab dan foto rontgen',
+            'jumlahIntervensi': interventionCount,
+            'rincianTindakanIntervensi': _formatRecap(interventionRecap),
+          },
+        ],
         'detailKunjungan': details,
       };
     } catch (error) {
@@ -167,6 +200,15 @@ class ReportService {
   }
 
   String _text(Object? value) => value?.toString().trim() ?? '';
+
+  bool _hasText(Object? value) => _text(value).isNotEmpty;
+
+  String _formatRecap(Map<String, int> recap) {
+    if (recap.isEmpty) return '---';
+    return recap.entries
+        .map((entry) => '${entry.key} (${entry.value})')
+        .join('; ');
+  }
 
   int _quantity(Object? value) {
     final text = _text(value);

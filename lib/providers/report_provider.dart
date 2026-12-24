@@ -50,8 +50,13 @@ class ReportProvider with ChangeNotifier {
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
+      final monthlySummary = (summary['ringkasanBulanan'] as List<dynamic>? ?? [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
       await _excelExportService.exportMonthlyReportToExcel(
         bulanTahun: bulanTahun,
+        dataRingkasan: monthlySummary,
         dataKunjungan: details,
       );
 

@@ -70,6 +70,11 @@ class _ReportScreenState extends State<ReportScreen> {
     final diagnosis = _readCounts(summary?['diagnosisSummary']);
     final medications = _readCounts(summary?['obatSummary']);
     final treatments = _readCounts(summary?['tindakanSummary']);
+    final monthlySummary =
+        (summary?['ringkasanBulanan'] as List<dynamic>? ?? [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
     final visits = (summary?['detailKunjungan'] as List<dynamic>? ?? [])
         .whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
@@ -153,7 +158,9 @@ class _ReportScreenState extends State<ReportScreen> {
                     ),
                   )
                 : summary == null
-                ? const Center(child: Text('Belum ada kunjungan pada periode ini.'))
+                ? const Center(
+                    child: Text('Belum ada kunjungan pada periode ini.'),
+                  )
                 : ListView(
                     children: [
                       Wrap(
@@ -198,6 +205,8 @@ class _ReportScreenState extends State<ReportScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 20),
+                      _buildMonthlySummaryTable(monthlySummary),
                       const SizedBox(height: 20),
                       Wrap(
                         spacing: 16,
@@ -378,7 +387,10 @@ class _ReportScreenState extends State<ReportScreen> {
                         ),
                       ),
                       DataCell(Text('${visit['noRm'] ?? '-'}')),
-                      DataCell(Text('${visit['namaPasien'] ?? '-'}')),
+                      DataCell(
+                        Text('${visit['namaPasien'] ?? '-'}'),
+                        onTap: () => _showVisitDetails(visit),
+                      ),
                       DataCell(Text('${visit['statusKunjungan'] ?? '-'}')),
                       DataCell(Text('${visit['assessment'] ?? '-'}')),
                       DataCell(
@@ -393,6 +405,132 @@ class _ReportScreenState extends State<ReportScreen> {
                 }).toList(),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMonthlySummaryTable(List<Map<String, dynamic>> rows) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Ringkasan Bulanan',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Klik bulan untuk melihat rincian rekap kunjungan dan riwayat.',
+            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          ),
+          const SizedBox(height: 12),
+          if (rows.isEmpty)
+            const Text(
+              'Belum ada data pada bulan ini.',
+              style: TextStyle(color: Color(0xFF64748B)),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columns: const [
+                  DataColumn(label: Text('Bulan')),
+                  DataColumn(label: Text('Jumlah pasien')),
+                  DataColumn(label: Text('Jumlah tindakan diagnostik')),
+                  DataColumn(label: Text('Jumlah intervensi')),
+                ],
+                rows: rows.map((row) {
+                  return DataRow(
+                    cells: [
+                      DataCell(
+                        Text('${row['bulan'] ?? _selectedMonth}'),
+                        onTap: () => _showMonthlySummaryDetails(row),
+                      ),
+                      DataCell(Text('${row['jumlahPasien'] ?? 0}')),
+                      DataCell(Text('${row['jumlahTindakanDiagnostik'] ?? 0}')),
+                      DataCell(Text('${row['jumlahIntervensi'] ?? 0}')),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _showMonthlySummaryDetails(Map<String, dynamic> summaryRow) {
+    _showDetailsDialog(
+      title: 'Rekap ${summaryRow['bulan'] ?? _selectedMonth}',
+      rows: [
+        'Bulan: ${summaryRow['bulan'] ?? _selectedMonth}',
+        'Jumlah pasien: ${summaryRow['jumlahPasien'] ?? 0}',
+        'Jumlah tindakan diagnostik: ${summaryRow['jumlahTindakanDiagnostik'] ?? 0}',
+        'Jenis tindakan diagnostik: Interpretasi hasil lab dan foto rontgen',
+        'Jumlah intervensi: ${summaryRow['jumlahIntervensi'] ?? 0}',
+        'Rincian intervensi: ${summaryRow['rincianTindakanIntervensi'] ?? '-'}',
+      ],
+    );
+  }
+
+  void _showVisitDetails(Map<String, dynamic> visit) {
+    _showDetailsDialog(
+      title: 'Rincian kunjungan ${visit['namaPasien'] ?? '-'}',
+      rows: [
+        'Tanggal: ${visit['tanggalKunjungan'] ?? '-'}',
+        'No. RM: ${visit['noRm'] ?? '-'}',
+        'Status: ${visit['statusKunjungan'] ?? '-'}',
+        'Subjective: ${visit['subjective'] ?? '-'}',
+        'Objective: ${visit['objective'] ?? '-'}',
+        'Diagnosis: ${visit['assessment'] ?? '-'}',
+        'Plan / prognosis: ${visit['terapi'] ?? '-'}',
+        'Riwayat penyakit: ${visit['riwayatPenyakit'] ?? '-'}',
+        'Riwayat keluarga: ${visit['riwayatPenyakitKeluarga'] ?? '-'}',
+        'Pemeriksaan penunjang: ${visit['pemeriksaanPenunjang'] ?? '-'}',
+        'Tindakan medis: ${visit['tindakanMedis'] ?? '-'}',
+        'Resep obat: ${visit['resepObat'] ?? '-'}',
+        'Edukasi: ${visit['edukasi'] ?? '-'}',
+      ],
+    );
+  }
+
+  void _showDetailsDialog({required String title, required List<String> rows}) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: rows
+                  .map(
+                    (row) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(row),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Tutup'),
+          ),
         ],
       ),
     );

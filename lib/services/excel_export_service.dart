@@ -4,13 +4,17 @@ class ExcelExportService {
   // Fungsi untuk menghasilkan dan mengunduh laporan bulanan dalam format Excel
   Future<void> exportMonthlyReportToExcel({
     required String bulanTahun,
+    required List<Map<String, dynamic>> dataRingkasan,
     required List<Map<String, dynamic>> dataKunjungan,
   }) async {
     try {
       final excel = Excel.createExcel();
-      final sheetName = 'Laporan_$bulanTahun';
-      excel.rename('Sheet1', sheetName);
-      final sheetObject = excel[sheetName];
+      const summarySheetName = 'Ringkasan Bulanan';
+      final detailSheetName = 'Rincian Kunjungan';
+      excel.rename('Sheet1', summarySheetName);
+      final summarySheet = excel[summarySheetName];
+      final sheetObject = excel[detailSheetName];
+      _writeMonthlySummary(summarySheet, bulanTahun, dataRingkasan);
       final headers = [
         'No. RM',
         'Nama Pasien',
@@ -21,7 +25,7 @@ class ExcelExportService {
         'Diagnosis (A)',
         'Riwayat Penyakit',
         'Riwayat Penyakit Keluarga',
-        'Rencana terapi (P)',
+        'Plan / Prognosis (P)',
         'Tindakan Medis',
         'Resep Obat',
         'Edukasi',
@@ -30,7 +34,9 @@ class ExcelExportService {
 
       sheetObject.appendRow([TextCellValue('LAPORAN REKAM MEDIS')]);
       sheetObject.appendRow([
-        TextCellValue('Periode $bulanTahun • ${dataKunjungan.length} kunjungan'),
+        TextCellValue(
+          'Periode $bulanTahun • ${dataKunjungan.length} kunjungan',
+        ),
       ]);
       sheetObject.appendRow([
         TextCellValue(
@@ -148,10 +154,11 @@ class ExcelExportService {
       for (var column = 0; column < headers.length; column++) {
         sheetObject.setColumnWidth(column, widths[column]);
         sheetObject
-            .cell(
-              CellIndex.indexByColumnRow(columnIndex: column, rowIndex: 3),
-            )
-            .cellStyle = headerStyle;
+                .cell(
+                  CellIndex.indexByColumnRow(columnIndex: column, rowIndex: 3),
+                )
+                .cellStyle =
+            headerStyle;
       }
 
       for (var row = 0; row < dataKunjungan.length; row++) {
@@ -166,13 +173,13 @@ class ExcelExportService {
                 ),
               )
               .cellStyle = CellStyle(
-                backgroundColorHex: ExcelColor.fromHexString(
-                  isAlternateRow ? 'FFF8FAFC' : 'FFFFFFFF',
-                ),
-                fontColorHex: ExcelColor.fromHexString('FF1E293B'),
-                verticalAlign: VerticalAlign.Top,
-                textWrapping: TextWrapping.WrapText,
-              );
+            backgroundColorHex: ExcelColor.fromHexString(
+              isAlternateRow ? 'FFF8FAFC' : 'FFFFFFFF',
+            ),
+            fontColorHex: ExcelColor.fromHexString('FF1E293B'),
+            verticalAlign: VerticalAlign.Top,
+            textWrapping: TextWrapping.WrapText,
+          );
         }
       }
 
@@ -182,10 +189,116 @@ class ExcelExportService {
     }
   }
 
+  void _writeMonthlySummary(
+    dynamic sheet,
+    String bulanTahun,
+    List<Map<String, dynamic>> rows,
+  ) {
+    const headers = [
+      'Bulan',
+      'Jumlah Pasien',
+      'Jumlah Tindakan Diagnostik',
+      'Jumlah Tindakan Intervensi\n(Dirinci jenis kegiatannya)',
+    ];
+    sheet.appendRow([TextCellValue('LAPORAN TINDAKAN PASIEN')]);
+    sheet.appendRow([
+      TextCellValue(
+        'Telah menangani pasien di tempat praktik pada periode $bulanTahun',
+      ),
+    ]);
+    sheet.appendRow(headers.map(TextCellValue.new).toList());
+    for (final item in rows) {
+      sheet.appendRow([
+        TextCellValue(_monthName(_text(item['bulan']), bulanTahun)),
+        TextCellValue('${_int(item['jumlahPasien'])}'),
+        TextCellValue(
+          '${_int(item['jumlahTindakanDiagnostik'])} - '
+          'Interpretasi hasil lab dan foto rontgen',
+        ),
+        TextCellValue(
+          '${_int(item['jumlahIntervensi'])} - '
+          '${_displayValue(item['rincianTindakanIntervensi'])}',
+        ),
+      ]);
+    }
+    sheet.appendRow([
+      TextCellValue('Total'),
+      TextCellValue(
+        '${rows.fold<int>(0, (total, row) => total + _int(row['jumlahPasien']))}',
+      ),
+      TextCellValue(''),
+      TextCellValue(''),
+    ]);
+    final headerStyle = CellStyle(
+      backgroundColorHex: ExcelColor.fromHexString('FF0F766E'),
+      fontColorHex: ExcelColor.white,
+      bold: true,
+      horizontalAlign: HorizontalAlign.Center,
+      verticalAlign: VerticalAlign.Center,
+      textWrapping: TextWrapping.WrapText,
+    );
+    for (var column = 0; column < headers.length; column++) {
+      sheet.setColumnWidth(column, [18, 18, 48, 48][column]);
+      sheet
+              .cell(
+                CellIndex.indexByColumnRow(columnIndex: column, rowIndex: 2),
+              )
+              .cellStyle =
+          headerStyle;
+    }
+    sheet.setRowHeight(0, 30);
+    sheet.setRowHeight(2, 38);
+    for (var row = 0; row <= rows.length; row++) {
+      for (var column = 0; column < headers.length; column++) {
+        sheet
+            .cell(
+              CellIndex.indexByColumnRow(
+                columnIndex: column,
+                rowIndex: row + 3,
+              ),
+            )
+            .cellStyle = CellStyle(
+          backgroundColorHex: ExcelColor.fromHexString(
+            row.isOdd ? 'FFF8FAFC' : 'FFFFFFFF',
+          ),
+          verticalAlign: VerticalAlign.Top,
+        );
+      }
+    }
+  }
+
+  String _displayValue(Object? value) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? '---' : text;
+  }
+
+  String _monthName(String value, String fallback) {
+    final date = DateTime.tryParse(value);
+    if (date == null) return fallback;
+    const months = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+    return months[date.month - 1].toUpperCase();
+  }
+
   String _text(Object? value) {
     final text = value?.toString().trim() ?? '';
     return text.isEmpty ? '-' : text;
   }
+
+  int _int(Object? value) =>
+      value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
   String _formatDate(String value) {
     final date = DateTime.tryParse(value);

@@ -112,7 +112,16 @@ class MyApp extends StatelessWidget {
             onOpenPatients: () => Navigator.pushNamed(context, '/patients'),
           ),
           '/referrals': (context) => const ReferralListScreen(),
-          '/reports': (context) => const ReportScreen(),
+          '/reports': (context) {
+            final role = context
+                .read<AuthProvider>()
+                .currentUser
+                ?.role
+                .toLowerCase();
+            return role == 'dokter'
+                ? const ReportScreen()
+                : const DashboardScreen();
+          },
           '/user-management': (context) => const UserManagementScreen(),
         },
       ),

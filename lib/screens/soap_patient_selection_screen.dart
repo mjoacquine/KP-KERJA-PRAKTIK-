@@ -31,8 +31,8 @@ class _SoapPatientSelectionScreenState
   void initState() {
     super.initState();
     _patientsStream = _patientService.getPatients();
-    _pendingAssessmentsStream =
-        _medicalRecordService.getPendingDoctorAssessments();
+    _pendingAssessmentsStream = _medicalRecordService
+        .getPendingDoctorAssessments();
   }
 
   @override
@@ -47,15 +47,12 @@ class _SoapPatientSelectionScreenState
 
   void _reloadPendingAssessments() {
     setState(
-      () => _pendingAssessmentsStream =
-          _medicalRecordService.getPendingDoctorAssessments(),
+      () => _pendingAssessmentsStream = _medicalRecordService
+          .getPendingDoctorAssessments(),
     );
   }
 
-  void _openSoap(
-    PatientModel patient, {
-    MedicalRecordModel? draftRecord,
-  }) {
+  void _openSoap(PatientModel patient, {MedicalRecordModel? draftRecord}) {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -63,6 +60,8 @@ class _SoapPatientSelectionScreenState
           patientId: patient.id,
           patientName: patient.namaLengkap,
           noRm: patient.noRm,
+          patientAge: patient.umur,
+          patientAddress: patient.alamat,
           riwayatAlergi: patient.riwayatAlergi,
           riwayatPenyakit: patient.riwayatPenyakit,
           draftRecord: draftRecord,
@@ -322,8 +321,7 @@ class _SoapPatientSelectionScreenState
             ),
             const SizedBox(width: 12),
             ElevatedButton.icon(
-              onPressed: () =>
-                  _openSoap(patient, draftRecord: pendingRecord),
+              onPressed: () => _openSoap(patient, draftRecord: pendingRecord),
               icon: Icon(
                 needsDoctor
                     ? Icons.edit_note_rounded

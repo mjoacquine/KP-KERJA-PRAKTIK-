@@ -61,7 +61,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     // Daftar halaman yang sesuai dengan indeks menu sidebar
     // Dokter: [Dashboard, Pasien, SOAP, Rujukan, Manajemen User, Laporan]
-    // Perawat: [Dashboard, Pasien, SOAP, Rujukan, Laporan]
+    // Perawat: [Dashboard, Pasien, SOAP, Rujukan]
     final List<Widget> doctorScreens = [
       _buildHomeOverview(context),
       const PatientListScreen(),
@@ -84,7 +84,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         },
       ),
       const ReferralListScreen(),
-      const ReportScreen(),
     ];
 
     // Tentukan layar aktif berdasarkan role
@@ -238,7 +237,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: const Color(0xFF0D9488),
                           onTap: () => _selectSectionForRole(
                             doctorIndex: 5,
-                            nurseIndex: 4,
+                            nurseIndex: 0,
                           ),
                         ),
                         _buildStatCard(
@@ -248,7 +247,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: const Color(0xFF3B82F6),
                           onTap: () => _selectSectionForRole(
                             doctorIndex: 5,
-                            nurseIndex: 4,
+                            nurseIndex: 0,
                           ),
                         ),
                         _buildStatCard(

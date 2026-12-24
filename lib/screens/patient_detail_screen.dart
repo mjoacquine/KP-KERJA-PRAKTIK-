@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/patient_model.dart';
 import '../models/medical_record_model.dart';
 import '../providers/soap_provider.dart';
+import '../services/pdf_print_service.dart';
 import '../widgets/allergy_alert_banner.dart';
 
 class PatientDetailScreen extends StatefulWidget {
@@ -30,6 +31,27 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
     });
   }
 
+  Future<void> _downloadMedicalHistory(List<MedicalRecordModel> records) async {
+    if (records.isEmpty) return;
+
+    try {
+      await PdfPrintService().shareMedicalHistory(
+        namaPasien: widget.patient.namaLengkap,
+        noRm: widget.patient.noRm,
+        riwayatAlergi: widget.patient.riwayatAlergi,
+        records: records,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Rekam medis gagal diunduh: $error'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final soapProvider = Provider.of<SoapProvider>(context);
@@ -40,6 +62,21 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
         backgroundColor: const Color(0xFF0D9488),
         foregroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          TextButton.icon(
+            onPressed:
+                soapProvider.isLoading || soapProvider.patientHistory.isEmpty
+                ? null
+                : () => _downloadMedicalHistory(soapProvider.patientHistory),
+            icon: const Icon(Icons.download_rounded),
+            label: const Text('Unduh rekam medis'),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white,
+              disabledForegroundColor: Colors.white54,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -289,7 +326,10 @@ class _PatientDetailScreenState extends State<PatientDetailScreen> {
                                 record.assessment,
                               ),
                               const SizedBox(height: 6),
-                              _buildSoapRow('P (Plan / Terapi):', record.plan),
+                              _buildSoapRow(
+                                'P (Plan / Prognosis):',
+                                record.plan,
+                              ),
                               if (record.riwayatPenyakit.isNotEmpty) ...[
                                 const SizedBox(height: 6),
                                 _buildSoapRow(

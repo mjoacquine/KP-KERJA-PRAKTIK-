@@ -28,6 +28,7 @@ class _ReferralListScreenState extends State<ReferralListScreen> {
   String? _candidateError;
   List<ReferralModel> _referralList = [];
   List<MedicalRecordModel> _referralCandidates = [];
+  final ScrollController _referralTableScrollController = ScrollController();
 
   @override
   void initState() {
@@ -75,6 +76,7 @@ class _ReferralListScreenState extends State<ReferralListScreen> {
   void dispose() {
     _referralSubscription?.cancel();
     _candidateSubscription?.cancel();
+    _referralTableScrollController.dispose();
     super.dispose();
   }
 
@@ -447,76 +449,88 @@ class _ReferralListScreenState extends State<ReferralListScreen> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            headingRowColor: MaterialStateProperty.all(const Color(0xFFF1F5F9)),
-            columns: const [
-              DataColumn(
-                label: Text(
-                  'No. RM',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+        child: Scrollbar(
+          controller: _referralTableScrollController,
+          thumbVisibility: true,
+          notificationPredicate: (notification) =>
+              notification.metrics.axis == Axis.horizontal,
+          child: SingleChildScrollView(
+            controller: _referralTableScrollController,
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 900),
+              child: DataTable(
+                headingRowColor: MaterialStateProperty.all(
+                  const Color(0xFFF1F5F9),
                 ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Nama Pasien',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Tanggal Rujukan',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Rumah Sakit Tujuan',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Diagnosa Rujukan',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Status Penanganan',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              DataColumn(
-                label: Text(
-                  'Aksi',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-            rows: _referralList.map((referral) {
-              return DataRow(
-                cells: [
-                  DataCell(Text(referral.noRm)),
-                  DataCell(Text(referral.namaPasien)),
-                  DataCell(Text(referral.tanggalRujukan)),
-                  DataCell(Text(referral.rumahSakitTujuan)),
-                  DataCell(Text(referral.diagnosaRujukan)),
-                  DataCell(Text(referral.statusRujukan)),
-                  DataCell(
-                    IconButton(
-                      tooltip: 'Lihat detail surat',
-                      icon: const Icon(
-                        Icons.visibility,
-                        color: Color(0xFF0D9488),
-                      ),
-                      onPressed: () => _showReferralDetails(referral),
+                columns: const [
+                  DataColumn(
+                    label: Text(
+                      'No. RM',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Nama Pasien',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Tanggal Rujukan',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Rumah Sakit Tujuan',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Diagnosa Rujukan',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Status Penanganan',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Aksi',
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
-              );
-            }).toList(),
+                rows: _referralList.map((referral) {
+                  return DataRow(
+                    cells: [
+                      DataCell(Text(referral.noRm)),
+                      DataCell(Text(referral.namaPasien)),
+                      DataCell(Text(referral.tanggalRujukan)),
+                      DataCell(Text(referral.rumahSakitTujuan)),
+                      DataCell(Text(referral.diagnosaRujukan)),
+                      DataCell(Text(referral.statusRujukan)),
+                      DataCell(
+                        IconButton(
+                          tooltip: 'Lihat detail surat',
+                          icon: const Icon(
+                            Icons.visibility,
+                            color: Color(0xFF0D9488),
+                          ),
+                          onPressed: () => _showReferralDetails(referral),
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
           ),
         ),
       ),
