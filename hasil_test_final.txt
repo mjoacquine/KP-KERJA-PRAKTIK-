@@ -1,56 +1,93 @@
-LAPORAN HASIL PENGUJIAN OTOMATIS FLUTTER
-========================================
+﻿LAPORAN PENGUJIAN FINAL FLUTTER
+================================
+Waktu mulai: 2026-12-25 11:07:52 +07:00
+Direktori proyek: D:\mpd\KP-KERJA-PRAKTIK-
+Flutter executable: D:\mpd\flutter_windows_3.50.4-stable\flutter\bin\flutter.bat
 
-Tanggal pengujian : 19 Desember 2026
-Perintah           : flutter.bat test --reporter expanded
-SDK Flutter        : D:\mpd\flutter_windows_3.50.3-stable\flutter\bin\flutter.bat
-Direktori proyek   : D:\mpd\KP-KERJA-PRAKTIK-
-Status             : Test dan build lulus; analyze menemukan diagnostic info
+== Analisis statis seluruh proyek ==
+> flutter analyze --no-pub
+Analyzing KP-KERJA-PRAKTIK-...                                  
 
-RINGKASAN PENGUJIAN
--------------------
-Jumlah test lulus  : 11
-Jumlah test gagal  : 0
-Hasil              : All tests passed!
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\main.dart:1:1 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\providers\patient_provider.dart:3:1 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\providers\report_provider.dart:1:1 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\providers\soap_provider.dart:2:1 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\dashboard_screen.dart:17:9 - use_super_parameters
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:371:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\dashboard_screen.dart:382:32 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\login_screen.dart:1:1 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\login_screen.dart:99:36 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\patient_detail_screen.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\patient_detail_screen.dart:14:9 - use_super_parameters
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\patient_detail_screen.dart:131:64 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\patient_form_dialog.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\patient_form_dialog.dart:11:9 - use_super_parameters
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\patient_form_dialog.dart:205:25 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\patient_form_dialog.dart:220:25 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\patient_list_screen.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\patient_list_screen.dart:10:9 - use_super_parameters
+   info - 'MaterialStateProperty' is deprecated and shouldn't be used. Use WidgetStateProperty instead. Moved to the Widgets layer to make code available outside of Material. This feature was deprecated after v3.19.0-0.3.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\patient_list_screen.dart:202:46 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\referral_list_screen.dart:3:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\referral_list_screen.dart:13:9 - use_super_parameters
+   info - 'MaterialStateProperty' is deprecated and shouldn't be used. Use WidgetStateProperty instead. Moved to the Widgets layer to make code available outside of Material. This feature was deprecated after v3.19.0-0.3.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\referral_list_screen.dart:463:34 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\report_screen.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\report_screen.dart:8:9 - use_super_parameters
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\soap_correction_dialog.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\soap_correction_dialog.dart:12:9 - use_super_parameters
+   info - Don't use 'BuildContext's across async gaps. Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check - lib\screens\soap_correction_dialog.dart:98:34 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\soap_correction_dialog.dart:157:54 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\soap_form_screen.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\soap_form_screen.dart:23:9 - use_super_parameters
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\soap_form_screen.dart:743:27 - deprecated_member_use
+   info - Unnecessary use of 'toList' in a spread. Try removing the invocation of 'toList' - lib\screens\soap_form_screen.dart:937:28 - unnecessary_to_list_in_spreads
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\soap_patient_selection_screen.dart:1:1 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\screens\user_management_screen.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\screens\user_management_screen.dart:9:9 - use_super_parameters
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\screens\user_management_screen.dart:279:36 - deprecated_member_use
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\services\dummy_seeder_service.dart:103:7 - avoid_print
+   info - The parameter name 'count' matches a visible type name. Try adding a name for the parameter or changing the parameter name to not match an existing type - lib\services\report_service.dart:106:14 - avoid_types_as_parameter_names
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\widgets\allergy_alert_banner.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\widgets\allergy_alert_banner.dart:6:9 - use_super_parameters
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\widgets\confirm_dialog.dart:1:1 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\widgets\desktop_sidebar.dart:1:1 - deprecated_member_use
+   info - Parameter 'key' could be a super parameter. Trying converting 'key' to a super parameter - lib\widgets\desktop_sidebar.dart:12:9 - use_super_parameters
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\widgets\desktop_sidebar.dart:164:37 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - lib\widgets\top_header_bar.dart:1:1 - deprecated_member_use
+   info - 'package:flutter/material.dart' is deprecated and shouldn't be used. Use package:material_ui/material_ui.dart instead. This feature was deprecated after v3.47.0-0.0.pre. Try replacing the use of the deprecated member with the replacement - test\widget_test.dart:1:1 - deprecated_member_use
 
-RINCIAN TEST
-------------
-test/domain_models_test.dart (7 test)
-  1. PatientModel preserves patient data when serialized to and from a map
-  2. PatientModel supports legacy patient names and default values
-  3. PatientModel copyWith updates identity fields without losing patient data
-  4. ReferralModel preserves referral and medical-record linkage in map conversion
-  5. ReferralModel supports legacy diagnosis fields and default referral status
-  6. UserModel normalizes valid roles and falls back to the Firebase email
-  7. UserModel rejects missing and unsupported roles
+47 issues found. (ran in 8.3s)
+Status: GAGAL (exit code 1)
 
-test/medical_record_model_test.dart (2 test)
-  1. SOAP workflow and nurse identity survive map serialization
-  2. legacy records default to completed SOAP status
+== Semua unit dan widget test ==
+> flutter test --no-pub --reporter expanded
+00:00 +0: loading D:/mpd/KP-KERJA-PRAKTIK-/test/domain_models_test.dart
+00:00 +0: D:/mpd/KP-KERJA-PRAKTIK-/test/medical_record_model_test.dart: SOAP workflow and nurse identity survive map serialization
+00:00 +1: D:/mpd/KP-KERJA-PRAKTIK-/test/medical_record_model_test.dart: SOAP workflow and nurse identity survive map serialization
+00:00 +2: D:/mpd/KP-KERJA-PRAKTIK-/test/medical_record_model_test.dart: SOAP workflow and nurse identity survive map serialization
+00:00 +3: D:/mpd/KP-KERJA-PRAKTIK-/test/domain_models_test.dart: PatientModel copyWith updates identity fields without losing patient data
+00:00 +4: D:/mpd/KP-KERJA-PRAKTIK-/test/medical_record_model_test.dart: legacy records default to completed SOAP status
+00:00 +5: D:/mpd/KP-KERJA-PRAKTIK-/test/domain_models_test.dart: ReferralModel preserves referral and medical-record linkage in map conversion
+00:00 +6: D:/mpd/KP-KERJA-PRAKTIK-/test/domain_models_test.dart: ReferralModel supports legacy diagnosis fields and default referral status
+00:00 +7: D:/mpd/KP-KERJA-PRAKTIK-/test/domain_models_test.dart: UserModel normalizes valid roles and falls back to the Firebase email
+00:00 +8: D:/mpd/KP-KERJA-PRAKTIK-/test/widget_test.dart: shows the allergy warning and patient allergy
+00:00 +9: D:/mpd/KP-KERJA-PRAKTIK-/test/widget_test.dart: shows the allergy warning and patient allergy
+00:00 +10: D:/mpd/KP-KERJA-PRAKTIK-/test/widget_test.dart: hides the warning when the patient has no allergies
+00:00 +11: All tests passed!
+Status: LULUS
 
-test/widget_test.dart (2 test)
-  1. shows the allergy warning and patient allergy
-  2. hides the warning when the patient has no allergies
+== Release web build ==
+> flutter build web --release --no-pub --no-wasm-dry-run
+Compiling lib\main.dart for the Web...                          
+Font asset "CupertinoIcons.ttf" was tree-shaken, reducing it from 257628 to 844 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 8732 bytes (99.5% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Compiling lib\main.dart for the Web...                             25.8s
+√ Built build\web
+Status: LULUS
 
-HASIL PEMERIKSAAN TAMBAHAN
---------------------------
-flutter analyze
-  Status            : Selesai, tetapi exit code 1
-  Temuan            : 46 diagnostic level info; tidak dilaporkan sebagai error
-  Contoh kategori   : API deprecated, saran gaya kode, dan penggunaan print
-
-flutter build web --release
-  Status            : BERHASIL
-  Exit code         : 0
-  Hasil             : build\web berhasil dibuat
-  Catatan           : Wasm dry-run melaporkan inkompatibilitas lint pada
-                      dependensi image 4.3.0; build web standar tetap berhasil.
-
-CATATAN
--------
-- Flutter berhasil menyelesaikan resolusi dependensi dan menjalankan semua test.
-- Ada notifikasi bahwa beberapa paket memiliki versi lebih baru yang tidak
-  sesuai dengan batas versi dependensi saat ini. Notifikasi ini tidak
-  menyebabkan kegagalan test.
-- flutter analyze dan release build dijalankan setelah unit/widget test.
-- Test ini tidak menguji koneksi Firebase Authentication/Firestore secara live.
+== RINGKASAN ==
+Analisis statis seluruh proyek: GAGAL (exit code 1)
+Semua unit dan widget test: LULUS
+Release web build: LULUS
+Hasil akhir: ADA PEMERIKSAAN GAGAL
+Waktu selesai: 2026-12-25 11:08:47 +07:00
