@@ -271,6 +271,9 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     final isCurrentUser = staff.uid == currentUserUid;
     final canEdit = staff.role == 'perawat';
     final canDelete = staff.role == 'perawat' && !isCurrentUser;
+    final username = staff.username.isEmpty
+        ? staff.namaLengkap
+        : staff.username;
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: roleColor.withOpacity(0.1),
@@ -283,7 +286,10 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         staff.namaLengkap,
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
-      subtitle: Text('${staff.email} • ${staff.role.toUpperCase()}'),
+      subtitle: Text(
+        '$username • ID: ${staff.uid}\n'
+        '${staff.email} • ${staff.role.toUpperCase()}',
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
